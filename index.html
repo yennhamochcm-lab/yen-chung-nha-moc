@@ -172,10 +172,13 @@
   .giua { text-align: center; margin-top: 28px; }
 
   /* Hộp quà liên hệ */
-  .qua { position: relative; background: var(--do); color: #fff; border-radius: 40px; padding: 72px clamp(24px, 6vw, 80px) 72px clamp(110px, 21vw, 270px); display: grid; gap: 16px; justify-items: start; }
-  .qua::before { content: ''; position: absolute; top: 0; bottom: 0; left: clamp(30px, 8vw, 104px); width: clamp(28px, 4vw, 48px); background: var(--den); }
-  .no { position: absolute; top: -46px; left: calc(clamp(30px, 8vw, 104px) + clamp(14px, 2vw, 24px)); transform: translateX(-50%); width: clamp(110px, 15vw, 170px); }
-  .qua .hai-nut { margin-top: 10px; }
+  .qua { position: relative; background: var(--do); color: #fff; border-radius: 40px; display: grid; grid-template-columns: 1fr clamp(28px, 4vw, 48px) 1fr; }
+  .ruy-bang { background: var(--den); position: relative; }
+  .no { position: absolute; top: -46px; left: 50%; transform: translateX(-50%); width: clamp(130px, 15vw, 170px); max-width: none; }
+  .ngan { padding: 84px clamp(24px, 5vw, 64px) 64px; display: grid; gap: 14px; justify-items: start; align-content: start; grid-template-rows: auto 1fr auto; }
+  .ngan h2 { font-size: clamp(28px, 3.4vw, 42px); }
+  .ngan p { max-width: 36ch; }
+  .ngan .hai-nut { margin-top: 12px; }
   .qua .nut { background: #fff; color: #A51F29; }
   .qua .nut:hover { background: #FFE9EA; }
   .qua .nut.phu { background: #A51F29; color: #fff; }
@@ -190,6 +193,25 @@
   .doc-chu { padding: 32px clamp(20px, 5vw, 44px) 36px; display: grid; gap: 16px; }
   .doc-chu h2 { font-size: clamp(28px, 4vw, 40px); overflow-wrap: anywhere; }
   .doc-nut { position: sticky; bottom: 0; background: #fff; padding: 12px clamp(20px, 5vw, 44px) 16px; display: flex; gap: 12px; border-top: 1px solid var(--vien); }
+
+  /* Chat với trợ lý */
+  #chat { width: min(460px, 100% - 28px); height: min(680px, 100dvh - 40px); overflow: hidden; }
+  #chat[open] { display: flex; flex-direction: column; }
+  .chat-dau { background: var(--thong); color: #fff; padding: 14px 14px 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .chat-dau svg { flex: none; width: 44px; height: 44px; padding: 3px; background: var(--tuyet); border-radius: 50%; }
+  .chat-dau div { margin-right: auto; }
+  .chat-dau h2 { font-size: 21px; }
+  .chat-dau p { font-size: 14px; color: #D5E6DF; }
+  .chat-dau .nut { background: #1E5444; color: #fff; }
+  .chat-dau .nut:hover { background: #2A6A57; }
+  .chat-tin { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: var(--tuyet); }
+  .chat-tin > :first-child { margin-top: auto; }
+  .tin { max-width: 86%; padding: 11px 16px; border-radius: 20px; font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+  .tin.bot { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; }
+  .tin.khach { align-self: flex-end; background: var(--thong); color: #fff; border-bottom-right-radius: 6px; }
+  .tin a { color: #A51F29; font-weight: 600; }
+  .chat-chon { flex: none; max-height: 45%; overflow-y: auto; padding: 14px 20px 18px; border-top: 1px solid var(--vien); display: flex; flex-wrap: wrap; gap: 8px; }
+  .chat-chon .nut { white-space: normal; text-align: left; }
 
   @media (max-width: 760px) {
     .mo-dau .khung, .ban-chon { grid-template-columns: 1fr; }
@@ -209,7 +231,11 @@
     .day-den li { grid-template-columns: 56px 1fr; column-gap: 20px; text-align: left; justify-items: start; padding: 0; gap: 4px 20px; }
     .day-den li::before { width: 54px; height: 64px; grid-row: span 2; margin: 0; font-size: 22px; border-top-width: 10px; padding-top: 4px; }
     .day-den h3 { align-self: end; }
-    .qua { padding-block: 72px 48px; }
+    .qua { grid-template-columns: 1fr; }
+    .qua .ruy-bang { height: 28px; }
+    .qua .no { top: -34px; }
+    .ngan { padding: 40px 24px 56px; }
+    .ruy-bang ~ .ngan { padding: 64px 24px 40px; }
   }
 </style>
 </head>
@@ -484,17 +510,34 @@
   </section>
 
   <section class="khung qua" id="lien-he">
-    <svg class="no" viewBox="0 0 170 100" aria-hidden="true"><g fill="#FFC95C" stroke="#E0A532" stroke-width="4" stroke-linejoin="round"><path d="M85 52 L52 96 L74 92 L85 62 L96 92 L118 96 Z"/><path d="M85 48 Q30 -14 10 22 Q2 66 85 48 Z"/><path d="M85 48 Q140 -14 160 22 Q168 66 85 48 Z"/><rect x="70" y="34" width="30" height="28" rx="10"/></g></svg>
-    <h2>Nhắn Nhà Mộc để đặt yến</h2>
-    <p>Bạn cho biết vị yến, số hũ và địa chỉ nhận là được.</p>
-    <div class="hai-nut" id="nut-lien-he"></div>
-    <p id="cho-ban" hidden></p>
+    <div class="ngan">
+      <h2>Chat với trợ lý Nhà Mộc</h2>
+      <p>Trợ lý tự động trả lời ngay về vị yến, giá, giao hàng và cách bảo quản. Bạn chỉ cần bấm chọn câu hỏi.</p>
+      <div class="hai-nut"><button class="nut" id="mo-chat" type="button">Chat với trợ lý</button></div>
+    </div>
+    <div class="ruy-bang"><svg class="no" viewBox="0 0 170 100" aria-hidden="true"><g fill="#FFC95C" stroke="#E0A532" stroke-width="4" stroke-linejoin="round"><path d="M85 52 L52 96 L74 92 L85 62 L96 92 L118 96 Z"/><path d="M85 48 Q30 -14 10 22 Q2 66 85 48 Z"/><path d="M85 48 Q140 -14 160 22 Q168 66 85 48 Z"/><rect x="70" y="34" width="30" height="28" rx="10"/></g></svg></div>
+    <div class="ngan">
+      <h2>Nhắn Nhà Mộc để đặt yến</h2>
+      <p>Bạn cho biết vị yến, số hũ và địa chỉ nhận là được.</p>
+      <div class="hai-nut" id="nut-lien-he"></div>
+      <p id="cho-ban" hidden></p>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="khung"><span>Yến chưng Nhà Mộc</span><a href="dang-bai.html">Đăng bài (dành cho chủ nhà)</a></div>
 </footer>
+
+<dialog id="chat" aria-labelledby="chat-ten">
+  <div class="chat-dau">
+    <svg aria-hidden="true"><use href="#chim"/></svg>
+    <div><h2 id="chat-ten">Trợ lý Nhà Mộc</h2><p>Trả lời tự động</p></div>
+    <button class="nut nho" id="dong-chat" type="button">Đóng</button>
+  </div>
+  <div class="chat-tin" id="chat-tin" role="log" aria-live="polite" tabindex="0" aria-label="Nội dung chat"></div>
+  <div class="chat-chon" id="chat-chon"></div>
+</dialog>
 
 <dialog id="doc" aria-labelledby="doc-tieu-de">
   <div id="doc-than"></div>
@@ -597,6 +640,80 @@
   if (!$('nut-lien-he').children.length) $('nut-lien-he').append(tao('p', '', 'S\u1ed1 li\u00ean h\u1ec7 s\u1ebd c\u00f3 trong nay mai, b\u1ea1n gh\u00e9 l\u1ea1i nh\u00e9!'));
   const choBan = [ch.diaChi, ch.gioMoCua].filter(Boolean).join(' | ');
   if (choBan) { $('cho-ban').textContent = choBan; $('cho-ban').hidden = false; }
+
+  // Trợ lý: câu hỏi lấy từ trang TuVan trong Google Sheet, giống bot Zalo.
+  let tuVan = null, dangTaiTuVan = false;
+  const linkZalo = ch.zalo ? 'https://zalo.me/' + ch.zalo.replace(/\D/g, '') : '';
+  function themTin(chu, ai) {
+    const o = tao('div', 'tin ' + ai);
+    chu.split(/(https:\/\/[^\s]+)/).forEach(function (phan, i) {
+      if (i % 2 === 0) { o.append(phan); return; }
+      const a = tao('a', '', phan.replace('https://', ''));
+      a.href = phan; a.target = '_blank'; a.rel = 'noopener';
+      o.append(a);
+    });
+    $('chat-tin').append(o);
+    $('chat-tin').scrollTop = $('chat-tin').scrollHeight;
+    return o;
+  }
+  function conTuVan(ma) {
+    const cap = ma ? ma.split('.').length + 1 : 1;
+    const so = function (d) { return Number(d.ma.split('.').pop()); };
+    return tuVan.filter(function (d) {
+      return d.ma !== '0' && d.ten && d.ma.split('.').length === cap && (!ma || d.ma.startsWith(ma + '.'));
+    }).sort(function (a, b) { return so(a) - so(b); });
+  }
+  function nutChat(chu, viec, phu) {
+    const n = tao('button', 'nut nho' + (phu ? ' phu' : ''), chu);
+    n.type = 'button';
+    n.onclick = viec;
+    return n;
+  }
+  function nutZalo(chu) {
+    const a = tao('a', 'nut nho', chu);
+    a.href = linkZalo; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function datLuaChon(nut) {
+    $('chat-chon').replaceChildren(...nut);
+    $('chat-tin').scrollTop = $('chat-tin').scrollHeight;
+    if (nut[0] && $('chat').open) nut[0].focus({ preventScroll: true, focusVisible: false });
+  }
+  function veDauChat(chu) {
+    const chao = tuVan.find(function (d) { return d.ma === '0'; });
+    themTin(chu || (chao && chao.traLoi) || 'Bạn muốn hỏi về điều gì?', 'bot');
+    datLuaChon(conTuVan('').map(nutCau));
+  }
+  function nutCau(d) {
+    return nutChat(d.ten, function () {
+      themTin(d.ten, 'khach');
+      const con = conTuVan(d.ma);
+      themTin(d.traLoi || (con.length ? 'Bạn chọn tiếp nhé:' : 'Bạn nhắn Nhà Mộc để được trả lời nhé.'), 'bot');
+      const veDau = nutChat('Hỏi câu khác', function () { veDauChat('Bạn muốn hỏi thêm gì?'); }, true);
+      datLuaChon(con.length ? con.map(nutCau).concat(veDau) : (linkZalo ? [nutZalo('Nhắn Zalo đặt yến'), veDau] : [veDau]));
+    }, true);
+  }
+  async function taiTuVan() {
+    if (tuVan || dangTaiTuVan) return;
+    dangTaiTuVan = true;
+    $('chat-tin').replaceChildren();
+    $('chat-chon').replaceChildren();
+    const cho = themTin('Trợ lý đang mở danh sách câu hỏi…', 'bot');
+    try {
+      const ds = await goi('layTuVan');
+      if (!ds || !ds.length) throw new Error('trống');
+      tuVan = ds;
+      cho.remove();
+      veDauChat();
+    } catch (e) {
+      cho.remove();
+      themTin('Trợ lý chưa mở được danh sách câu hỏi. Bạn thử lại, hoặc nhắn Nhà Mộc nhé.', 'bot');
+      datLuaChon([nutChat('Thử lại', taiTuVan, true)].concat(linkZalo ? [nutZalo('Nhắn Zalo')] : []));
+    } finally { dangTaiTuVan = false; }
+  }
+  $('mo-chat').onclick = function () { $('chat').showModal(); taiTuVan(); };
+  $('dong-chat').onclick = function () { $('chat').close(); };
+  $('chat').onclick = function (e) { if (e.target === this) this.close(); };
 
   // Bài viết
   let dsBai = [], daHien = 0;
