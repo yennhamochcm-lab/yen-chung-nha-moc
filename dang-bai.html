@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<title>Đăng bài | Nhà Mộc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Giao diện Noel */
+  :root {
+    --thong: #0E3A30;
+    --thong-sang: #2A7A5F;
+    --tuyet: #F3F8F6;
+    --bang: #DCEBE4;
+    --do: #CF2E39;
+    --den: #FFC95C;
+    --troi: #DCEBE4;
+    --bo: #FFE3A6;
+    --sua: #FFFFFF;
+    --la-nhat: #DCEBE4;
+    --go-dam: #0E3A30;
+    --muc: #12302A;
+    --muc-nhat: #4F6A62;
+    --ky-tu: #CF2E39;
+    --vien: #D3E2DB;
+    --tron: 28px;
+    --chu-lon: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--tuyet); color: var(--muc);
+    font: 400 17px/1.65 'Be Vietnam Pro', system-ui, sans-serif;
+  }
+  h1, h2, h3 { font-family: var(--chu-lon); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -.02em; }
+  h2 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; }
+  p { margin: 0; }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--den); outline-offset: 3px; }
+  .khung { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+  /* Nút */
+  .nut {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 8px 28px; border: 0; border-radius: 99px;
+    background: var(--do); color: #fff; font-weight: 600; text-decoration: none;
+    transition: background .18s, transform .18s;
+  }
+  .nut:hover { background: #B3222D; }
+  .nut:active { transform: scale(.97); }
+  .nut:disabled { opacity: .6; cursor: progress; }
+  .nut.phu { background: var(--bang); color: var(--muc); }
+  .nut.phu:hover { background: #C6DCD2; }
+  .nut.nho { min-height: 44px; padding: 4px 20px; font-size: 15px; }
+
+  /* Đầu trang */
+  .dau { background: var(--thong); color: #fff; position: relative; z-index: 2; }
+  .dau .khung { display: flex; align-items: center; gap: 28px; padding-block: 18px; }
+  .dau .khung > * { white-space: nowrap; }
+  .logo { display: flex; align-items: center; gap: 12px; font: 800 24px/1 var(--chu-lon); letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
+  .logo svg { flex: none; width: 48px; height: 48px; padding: 3px; background: var(--tuyet); border-radius: 50%; }
+  .logo img { flex: none; height: 48px; max-width: 150px; object-fit: contain; padding: 3px; background: #fff; border-radius: 12px; }
+  .dau nav { display: flex; gap: 28px; }
+  .dau nav a { text-decoration: none; font-weight: 500; padding: 8px 0; }
+  .dau nav a:hover { color: var(--den); }
+
+  /* Thẻ bài viết */
+  .the-bai { background: #fff; border: 0; border-radius: var(--tron); overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; width: 100%; }
+  .the-bai .anh { aspect-ratio: 16 / 10; background: var(--bang); display: grid; place-items: center; overflow: hidden; }
+  .the-bai .anh img { width: 100%; height: 100%; object-fit: cover; }
+  .the-bai .anh svg { height: 76%; }
+  .the-bai .chu { padding: 20px 24px 26px; display: grid; gap: 8px; }
+  .the-bai h3 { font-size: 23px; overflow-wrap: anywhere; }
+  .the-bai p { color: var(--muc-nhat); font-size: 16px; overflow-wrap: anywhere; }
+  .hinh { display: grid; place-items: center; width: 100%; }
+  .hinh img { width: 100%; height: 100%; object-fit: cover; }
+  .dong-phu { color: var(--muc-nhat); font-size: 14px; }
+
+  /* Nội dung bài */
+  .noi-dung { display: grid; gap: 14px; overflow-wrap: anywhere; max-width: 65ch; }
+  .noi-dung h3 { font-size: 24px; margin-top: 8px; }
+  .noi-dung ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+  .noi-dung li::marker { color: var(--do); }
+
+  .thong-bao { padding: 14px 20px; border-radius: 18px; background: var(--bang); }
+  .thong-bao.loi { background: #FFDFE0; }
+
+  @media (max-width: 760px) {
+    .dau nav { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<style>
+  body { min-height: 100vh; }
+  main { padding: 20px 0 64px; }
+  h2 { font-size: 28px; }
+  .the { background: var(--sua); border-radius: var(--tron); padding: clamp(20px, 3vw, 32px); }
+  form { display: grid; gap: 20px; }
+  label, .nhan { font-weight: 600; display: grid; gap: 6px; }
+  .goi-y { font-weight: 400; font-size: 15px; color: var(--muc-nhat); }
+  input[type="text"], input[type="password"], input[type="url"], select, textarea {
+    width: 100%; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; font-weight: 400;
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--bo); border-color: var(--go-dam); }
+  textarea { min-height: 280px; resize: vertical; line-height: 1.6; }
+
+  /* Đăng nhập */
+  .cua { width: min(420px, 100%); margin: 70px auto 0; position: relative; }
+  .cua > svg { width: 120px; height: 120px; margin: -98px auto 0; }
+  .cua form { gap: 16px; }
+
+  /* Chọn mục */
+  .muc { display: inline-flex; gap: 4px; padding: 5px; margin-bottom: 20px; background: #0A2C25; border-radius: 99px; }
+  .muc button { min-height: 46px; padding: 4px 24px; border: 0; border-radius: 99px; background: none; color: #D5E6DF; font-weight: 600; }
+  .muc button[aria-pressed="true"] { background: #fff; color: var(--muc); }
+  #muc-vi .xem { position: static; }
+  .xem-vi { border-radius: var(--tron); padding: 24px; display: grid; gap: 10px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
+  .xem-vi .hinh svg { height: 210px; }
+  .xem-vi .hinh img { height: 230px; border-radius: 20px; }
+  .xem-vi h3 { font-size: 26px; }
+  #muc-vi .ds { margin-top: 6px; }
+  .hai-o > label { flex: 1; }
+  input[type="color"] { width: 100%; min-height: 48px; padding: 5px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; }
+
+  .xem-logo { background: var(--thong); color: #fff; border-radius: 18px; padding: 18px 22px; }
+  #muc-logo { max-width: 680px; }
+
+  /* Bàn viết */
+  .ban { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px; align-items: start; }
+  .xem { position: sticky; top: 20px; display: grid; gap: 14px; }
+  .xem h2 { font-size: 22px; }
+  body { background: var(--thong); }
+  .dau .nut.phu { background: #1E5444; color: #fff; }
+  .xem h2, .xem > h2 { color: #fff; }
+  .nhan { gap: 12px; }
+  .hang { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .chon-anh { position: relative; }
+  .chon-anh input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .chon-anh:focus-within { outline: 3px solid var(--muc); outline-offset: 3px; }
+  .ds { margin-top: 28px; }
+  .xem .ds h2 { color: var(--muc); }
+  .ds ul { list-style: none; margin: 14px 0 0; padding: 0; }
+  .ds li { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--vien); }
+  .ds li > div { flex: 1; min-width: 0; }
+  .ds li > .hinh { flex: 0 0 52px; height: 60px; }
+  .ds .hinh svg { height: 58px; }
+  .ds .hinh img { height: 56px; border-radius: 12px; }
+  .ds strong { display: block; overflow-wrap: anywhere; }
+  .nut-chu { background: none; border: 0; min-height: 44px; padding: 4px 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .nut-chu.xoa { color: var(--ky-tu); }
+  #tin { position: sticky; bottom: 16px; margin-top: 20px; z-index: 5; box-shadow: 0 6px 20px rgb(67 40 26 / .18); }
+  @media (max-width: 860px) {
+    .ban { grid-template-columns: minmax(0, 1fr); }
+    .xem { position: static; }
+    .dau .logo { font-size: 22px; }
+    .dau .khung { gap: 10px; }
+  }
+  @media (max-width: 520px) {
+    .dau .logo { font-size: 20px; gap: 6px; }
+    .dau .logo svg { width: 36px; height: 36px; }
+    .dau .logo img { height: 36px; max-width: 72px; }
+    .muc button { padding-inline: 17px; }
+    .dau .khung > a:not(.logo) { font-size: 15px; }
+    .dau .nut.nho { padding-inline: 12px; }
+    .ds li { flex-wrap: wrap; gap: 0 6px; }
+    .ds li > div { flex-basis: 100%; }
+    .ds li > .hinh + div { flex-basis: calc(100% - 64px); }
+    .ds .nut-chu:first-of-type { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<!-- Phần dùng chung cho cả hai trang: hình chim yến, hũ yến, cách vẽ bài viết -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chim" viewBox="0 0 100 100">
+    <path d="M70 62 L97 54 L86 66 L96 76 L68 74 Z" fill="#5B3A29"/>
+    <ellipse cx="48" cy="56" rx="33" ry="31" fill="#7A4A2E"/>
+    <path d="M22 60 a26 25 0 0 0 48 9 a27 24 0 0 0 -27 -19 a24 24 0 0 0 -21 10 Z" fill="#FFF6E3"/>
+    <path d="M56 52 q22 -2 24 14 q-16 10 -26 -2 Z" fill="#5B3A29"/>
+    <path d="M26 32 Q32 5 58 6 Q74 7 77 21 Q68 17 64 23 L68 32 Z" fill="#CF2E39"/><rect x="21" y="27" width="52" height="10" rx="5" fill="#fff" stroke="#DCEBE4" stroke-width="1.5"/><circle cx="77" cy="22" r="6" fill="#fff" stroke="#DCEBE4" stroke-width="1.5"/>
+    <circle cx="31" cy="47" r="4.6" fill="#2B1810"/><circle cx="29.5" cy="45.5" r="1.6" fill="#fff"/>
+    <circle cx="48" cy="46" r="4.6" fill="#2B1810"/><circle cx="46.5" cy="44.5" r="1.6" fill="#fff"/>
+    <path d="M34 53 h10 l-5 7 Z" fill="#F2A93B"/>
+    <circle cx="25" cy="56" r="4.5" fill="#FF9D94"/><circle cx="54" cy="55" r="4.5" fill="#FF9D94"/>
+    <path d="M40 86 v7 M53 86 v7" stroke="#F2A93B" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<script>
+  // Tạo thẻ HTML an toàn: chữ luôn vào bằng textContent, không chạy mã lạ.
+  function tao(the, lop, chu) {
+    const o = document.createElement(the);
+    if (lop) o.className = lop;
+    if (chu !== undefined) o.textContent = chu;
+    return o;
+  }
+
+  // Gọi hàm trong Code.gs, trả về Promise.
+  function goi(ten, ...thamSo) {
+    return new Promise(function (xong, loi) {
+      google.script.run.withSuccessHandler(xong).withFailureHandler(loi)[ten](...thamSo);
+    });
+  }
+  function loiThan(e) {
+    return String((e && e.message) || e).replace(/^(Error|Exception): /, '');
+  }
+
+  const TOPPING = {
+    tao: '<g fill="#C93A2B"><ellipse cx="38" cy="126" rx="9" ry="6"/><ellipse cx="78" cy="130" rx="9" ry="6"/><circle cx="60" cy="134" r="3.5"/><circle cx="52" cy="122" r="3"/><circle cx="90" cy="118" r="3"/></g><g fill="#FFD9C2"><ellipse cx="38" cy="126" rx="4" ry="2.4"/><ellipse cx="78" cy="130" rx="4" ry="2.4"/></g>',
+    sen: '<g fill="#FFFBEA" stroke="#D9BE7C" stroke-width="1.6"><circle cx="36" cy="128" r="7"/><circle cx="52" cy="133" r="7"/><circle cx="69" cy="132" r="7"/><circle cx="85" cy="127" r="7"/></g>',
+    dua: '<g fill="#5E9C57"><path d="M28 134 q18 -20 34 -4 q-16 10 -34 4 Z"/><path d="M58 136 q14 -18 34 -10 q-12 14 -34 10 Z"/></g>',
+    gung: '<g fill="#F2B84B" stroke="#C98A22" stroke-width="1.6"><ellipse cx="40" cy="129" rx="10" ry="6"/><ellipse cx="62" cy="134" rx="10" ry="5.5"/><ellipse cx="82" cy="127" rx="9" ry="6"/></g>',
+    chia: '<g fill="#5A4358">' + [[32,124],[40,132],[47,124],[55,134],[62,126],[70,133],[78,125],[86,131],[90,121],[36,116],[84,115],[60,119]]
+      .map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="2.3"/>'; }).join('') + '</g>'
+  };
+  const NAP = { tao: '#E7766B', sen: '#F1B7BE', dua: '#8DBE7C', gung: '#F0B03F', chia: '#B9A0CC' };
+
+  // Vẽ hũ yến có mặt cười. Màu và topping lấy từ CAC_VI trong Code.gs.
+  function veHu(vi, doiMu) {
+    const mau = /^#[0-9a-f]{3,8}$/i.test(vi.mau) ? vi.mau : '#FFE7A3';
+    return '<svg viewBox="' + (doiMu ? '0 -36 120 190' : '0 4 120 150') + '" aria-hidden="true">' +
+      '<rect x="16" y="36" width="88" height="112" rx="26" fill="#fff"/>' +
+      '<path d="M21 58 h78 v64 a21 21 0 0 1 -21 21 h-36 a21 21 0 0 1 -21 -21 Z" fill="' + mau + '"/>' +
+      '<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M30 68 q8 -7 16 0 t16 0"/><path d="M66 65 q7 6 13 0 t12 2"/><path d="M28 112 q8 6 15 0 t14 1"/><path d="M70 113 q7 -6 12 0 t11 -1"/></g>' +
+      (TOPPING[vi.topping] || '') +
+      '<rect x="16" y="36" width="88" height="112" rx="26" fill="none" stroke="#7A4A2E" stroke-width="4"/>' +
+      '<path d="M14 34 q46 -12 92 0 l6 17 q-8 7 -15 0 q-7 7 -15 0 q-7 7 -15 0 q-7 7 -14 0 q-8 7 -15 0 q-7 7 -15 0 q-8 6 -15 0 Z" fill="' + (NAP[vi.topping] || '#F6CC5B') + '" stroke="#7A4A2E" stroke-width="4" stroke-linejoin="round"/>' +
+      '<rect x="22" y="10" width="76" height="24" rx="10" fill="#C98F63" stroke="#7A4A2E" stroke-width="4"/>' +
+      '<circle cx="45" cy="86" r="5" fill="#2B1810"/><circle cx="75" cy="86" r="5" fill="#2B1810"/>' +
+      '<circle cx="43.4" cy="84.4" r="1.7" fill="#fff"/><circle cx="73.4" cy="84.4" r="1.7" fill="#fff"/>' +
+      '<path d="M53 93 q7 8 14 0" fill="none" stroke="#2B1810" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="35" cy="96" r="6" fill="#FF9D94"/><circle cx="85" cy="96" r="6" fill="#FF9D94"/>' +
+      (doiMu ? '<g stroke="#7A4A2E" stroke-width="4" stroke-linejoin="round"><path d="M26 14 Q36 -30 72 -29 Q100 -28 107 2 Q92 -8 86 0 L94 14 Z" fill="#CF2E39"/><rect x="17" y="6" width="86" height="17" rx="8.5" fill="#fff"/><circle cx="107" cy="3" r="8" fill="#fff"/></g>' : '') +
+      '</svg>';
+  }
+
+  // Hình của một vị yến: ảnh thật nếu có, không thì hũ yến vẽ.
+  function veHinhVi(vi, lon) {
+    const hop = tao('div', 'hinh');
+    const veThay = function () { hop.innerHTML = veHu(vi, lon); };
+    if (vi.anh) {
+      const anh = tao('img');
+      anh.alt = '';
+      anh.referrerPolicy = 'no-referrer';
+      anh.onerror = veThay;
+      anh.src = linkAnh(vi.anh);
+      hop.append(anh);
+    } else veThay();
+    return hop;
+  }
+
+  // Logo: ảnh do chủ nhà tải lên, chưa có thì dùng chim yến.
+  function veLogo(khung, link) {
+    const veChim = function () {
+      khung.querySelectorAll('svg, img').forEach(function (o) { o.remove(); });
+      khung.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#chim"/></svg>');
+    };
+    if (!link) { veChim(); return; }
+    const anh = tao('img');
+    anh.alt = '';
+    anh.referrerPolicy = 'no-referrer';
+    anh.onload = function () {
+      khung.querySelectorAll('svg, img').forEach(function (o) { o.remove(); });
+      khung.prepend(anh);
+    };
+    anh.onerror = veChim;
+    anh.src = linkAnh(link).replace('&sz=w1200', '&sz=w400');
+  }
+  function datLogo(link) {
+    veLogo(document.querySelector('.dau .logo'), link);
+    let bieuTuong = document.querySelector('link[rel="icon"]');
+    if (!link) { if (bieuTuong) bieuTuong.remove(); return; }
+    if (!bieuTuong) { bieuTuong = tao('link'); bieuTuong.rel = 'icon'; document.head.append(bieuTuong); }
+    bieuTuong.href = linkAnh(link).replace('&sz=w1200', '&sz=w400');
+  }
+  // Hiện logo đã nhớ trước để không bị nháy, rồi hỏi Apps Script logo mới nhất.
+  function nhoLogo(link) { try { localStorage.setItem('nhamoc_anhlogo', link); } catch (e) {} }
+  async function taiLogo() {
+    let cu = '';
+    try { cu = localStorage.getItem('nhamoc_anhlogo') || ''; } catch (e) {}
+    if (cu) datLogo(cu);
+    try {
+      const moi = (await goi('layCaiDat')).logo;
+      if (moi !== cu) { datLogo(moi); nhoLogo(moi); }
+      return moi;
+    } catch (e) { return cu; }
+  }
+
+  function ngayViet(so) {
+    return new Date(so).toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // Link chia se cua Drive khong phai link anh, nen doi sang dang hien duoc.
+  function linkAnh(link) {
+    const m = /^https:..drive\.google\.com.(?:file.d.|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{20,})/.exec(link);
+    return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200' : link;
+  }
+
+  function veAnh(bai) {
+    const khung = tao('div', 'anh');
+    const thayThe = function () { khung.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#chim"/></svg>'; };
+    if (bai.anh) {
+      const anh = tao('img');
+      anh.alt = '';
+      anh.loading = 'lazy';
+      anh.referrerPolicy = 'no-referrer';
+      anh.onerror = thayThe;
+      anh.src = linkAnh(bai.anh);
+      khung.append(anh);
+    } else thayThe();
+    return khung;
+  }
+
+  // Thân thẻ bài, dùng ở trang chính và ở khung xem trước.
+  function veThan(bai) {
+    const chu = tao('div', 'chu');
+    chu.append(tao('span', 'dong-phu', bai.danhMuc + ', ' + ngayViet(bai.ngay)), tao('h3', '', bai.tieuDe), tao('p', '', bai.tomTat));
+    return [veAnh(bai), chu];
+  }
+
+  // "## " là tiêu đề nhỏ, "- " là gạch đầu dòng, còn lại là đoạn văn.
+  function veNoiDung(chu) {
+    const hop = tao('div', 'noi-dung');
+    let ds = null;
+    chu.split(/\r?\n/).forEach(function (dong) {
+      dong = dong.trim();
+      if (dong.startsWith('- ')) {
+        if (!ds) { ds = tao('ul'); hop.append(ds); }
+        ds.append(tao('li', '', dong.slice(2)));
+        return;
+      }
+      ds = null;
+      if (dong.startsWith('## ')) hop.append(tao('h3', '', dong.slice(3)));
+      else if (dong) hop.append(tao('p', '', dong));
+    });
+    return hop;
+  }
+
+  // Trang chạy trong khung của Google nên link #muc phải cuộn bằng tay.
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const dich = document.querySelector(a.getAttribute('href'));
+    const em = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (dich) dich.scrollIntoView({ behavior: em ? 'auto' : 'smooth' });
+  });
+</script>
+
+<script src="cau-hinh.js"></script>
+<script src="noi-google.js"></script>
+
+<header class="dau">
+  <div class="khung">
+    <a class="logo" href="./"><svg aria-hidden="true"><use href="#chim"/></svg>Nhà Mộc</a>
+    <a href="./">Trang chính</a>
+    <button class="nut phu nho" id="ra" type="button" hidden>Đăng xuất</button>
+  </div>
+</header>
+
+<main class="khung">
+  <section class="the cua" id="cua">
+    <svg aria-hidden="true"><use href="#chim"/></svg>
+    <form id="f-vao">
+      <h1 style="font-size:32px">Mở cửa Nhà Mộc</h1>
+      <label>Mật khẩu đăng bài<input type="password" id="mat-khau" autocomplete="current-password" required></label>
+      <button class="nut" id="vao">Vào nhà</button>
+      <p class="thong-bao loi" id="loi-vao" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <div id="nha" hidden>
+    <div class="muc" role="group" aria-label="Chọn mục">
+      <button type="button" id="nut-bai" aria-pressed="true">Bài viết</button>
+      <button type="button" id="nut-vi" aria-pressed="false">Các vị yến</button>
+      <button type="button" id="nut-logo" aria-pressed="false">Logo</button>
+    </div>
+    <div id="muc-bai">
+    <div class="ban">
+      <section class="the">
+        <form id="f-bai">
+          <h1 id="ten-form" style="font-size:34px">Viết bài mới</h1>
+          <label>Tiêu đề<input type="text" id="tieu-de" maxlength="150" required></label>
+          <label>Danh mục<select id="danh-muc"></select></label>
+          <div class="nhan">Ảnh bìa
+            <div class="hang">
+              <span class="nut phu nho chon-anh"><span id="chu-anh">Chọn ảnh từ máy</span><input type="file" id="tep" accept="image/*" aria-label="Chọn ảnh bìa từ máy"></span>
+              <button class="nut-chu xoa" id="bo-anh" type="button" hidden>Bỏ ảnh</button>
+            </div>
+            <input type="url" id="anh" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh bìa" pattern="https://.*">
+            <span class="goi-y">Không có ảnh thì chú chim yến sẽ đứng thay.</span>
+          </div>
+          <label>Nội dung
+            <span class="goi-y">Mỗi lần xuống dòng là một đoạn. Gõ “## ” đầu dòng để có tiêu đề nhỏ, “- ” để có gạch đầu dòng.</span>
+            <textarea id="noi-dung" maxlength="20000" required></textarea>
+          </label>
+          <div class="hang">
+            <button class="nut" data-tt="dang">Đăng bài</button>
+            <button class="nut phu" data-tt="nhap">Lưu nháp</button>
+            <button class="nut-chu" id="huy" type="button" hidden>Thôi, không sửa nữa</button>
+          </div>
+        </form>
+      </section>
+      <aside class="xem" aria-label="Xem trước">
+        <h2>Xem trước</h2>
+        <div class="the-bai" id="xem-the"></div>
+        <div class="the" id="xem-noi-dung"></div>
+      </aside>
+    </div>
+
+    <section class="the ds">
+      <h2>Bài đã viết</h2>
+      <p id="tin-ds" role="status"></p>
+      <ul id="ds"></ul>
+    </section>
+    </div>
+    <div class="ban" id="muc-vi" hidden>
+      <section class="the">
+        <form id="f-vi">
+          <h1 id="ten-form-vi" style="font-size:34px">Thêm vị mới</h1>
+          <label>Tên vị<input type="text" id="vi-ten" maxlength="60" required></label>
+          <label>Giá<input type="text" id="vi-gia" maxlength="60" placeholder="ví dụ 45.000đ một hũ"><span class="goi-y">Để trống thì trang hiện “Nhắn Nhà Mộc để hỏi giá”.</span></label>
+          <label>Lời giới thiệu<textarea id="vi-loi" maxlength="400" style="min-height:120px"></textarea></label>
+          <div class="nhan">Ảnh
+            <div class="hang">
+              <span class="nut phu nho chon-anh"><span id="vi-chu-anh">Chọn ảnh từ máy</span><input type="file" id="vi-tep" accept="image/*" aria-label="Chọn ảnh vị yến từ máy"></span>
+              <button class="nut-chu xoa" id="vi-bo-anh" type="button" hidden>Bỏ ảnh</button>
+            </div>
+            <input type="url" id="vi-anh" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh vị yến" pattern="https://.*">
+            <span class="goi-y">Ảnh vuông là đẹp nhất. Không có ảnh thì trang dùng hũ yến vẽ.</span>
+          </div>
+          <div class="hang hai-o">
+            <label>Hình trong hũ vẽ<select id="vi-topping"><option value="">Không có</option><option value="tao">Táo đỏ kỷ tử</option><option value="sen">Hạt sen</option><option value="dua">Lá dứa</option><option value="gung">Gừng</option><option value="chia">Hạt chia</option></select></label>
+            <label>Màu nền<input type="color" id="vi-mau" value="#ffe7a3"></label>
+          </div>
+          <div class="hang">
+            <button class="nut">Lưu vị này</button>
+            <button class="nut-chu" id="vi-huy" type="button" hidden>Thôi, không sửa nữa</button>
+          </div>
+        </form>
+      </section>
+      <aside class="xem">
+        <h2>Xem trước</h2>
+        <div class="xem-vi" id="xem-vi"></div>
+        <section class="the ds">
+          <h2>Các vị đang có</h2>
+          <p id="tin-vi" role="status"></p>
+          <ul id="ds-vi"></ul>
+        </section>
+      </aside>
+    </div>
+    <section class="the" id="muc-logo" hidden>
+      <form id="f-logo">
+        <h1 style="font-size:34px">Đổi logo</h1>
+        <div class="nhan">Xem trước
+          <div class="xem-logo"><span class="logo" id="xem-logo"><svg aria-hidden="true"><use href="#chim"/></svg>Nhà Mộc</span></div>
+        </div>
+        <div class="nhan">Ảnh logo
+          <div class="hang">
+            <span class="nut phu nho chon-anh"><span id="logo-chu">Chọn ảnh từ máy</span><input type="file" id="logo-tep" accept="image/*" aria-label="Chọn ảnh logo từ máy"></span>
+            <button class="nut-chu" id="logo-chim" type="button">Dùng lại chim yến</button>
+          </div>
+          <input type="url" id="logo-link" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh logo" pattern="https://.*">
+          <span class="goi-y">Logo vuông hoặc ngang đều được, nền trắng là đẹp nhất. Logo cũng hiện trên thẻ của trình duyệt.</span>
+        </div>
+        <div class="hang"><button class="nut">Lưu logo</button></div>
+      </form>
+    </section>
+  </div>
+  <p class="thong-bao" id="tin" role="status" hidden></p>
+</main>
+
+<script>
+  const DL = duLieuGitHub();
+  const $ = function (id) { return document.getElementById(id); };
+  let the = '', dangSua = '', hen;
+  try { the = sessionStorage.getItem('nhamoc_the') || ''; } catch (e) {}
+
+  DL.danhMuc.forEach(function (d) { $('danh-muc').append(new Option(d, d)); });
+
+  function bao(chu, laLoi) {
+    clearTimeout(hen);
+    $('tin').textContent = chu;
+    $('tin').className = 'thong-bao' + (laLoi ? ' loi' : '');
+    $('tin').hidden = false;
+    hen = setTimeout(function () { $('tin').hidden = true; }, 6000);
+  }
+
+  function doiThe(moi) {
+    the = moi;
+    try { moi ? sessionStorage.setItem('nhamoc_the', moi) : sessionStorage.removeItem('nhamoc_the'); } catch (e) {}
+    $('cua').hidden = !!moi;
+    $('nha').hidden = $('ra').hidden = !moi;
+  }
+
+  // Gọi việc của chủ nhà. Hết phiên thì hỏi lại mật khẩu, bài đang viết vẫn còn nguyên.
+  async function goiChu(ten, ...ts) {
+    try { return await goi(ten, the, ...ts); }
+    catch (e) {
+      if (loiThan(e).includes('HET_PHIEN')) {
+        doiThe('');
+        throw new Error('Phiên đăng nhập đã hết. Bạn nhập lại mật khẩu, bài đang viết vẫn còn.');
+      }
+      if (loiThan(e).includes('Unknown function')) throw new Error('Apps Script đang chạy bản cũ. Hãy dán Code.gs mới rồi triển khai phiên bản mới.');
+      throw e;
+    }
+  }
+
+  $('f-vao').onsubmit = async function (e) {
+    e.preventDefault();
+    $('vao').disabled = true;
+    $('loi-vao').hidden = true;
+    try {
+      doiThe(await goi('dangNhap', $('mat-khau').value));
+      $('mat-khau').value = '';
+      $('tin').hidden = true;
+      taiDs();
+    } catch (loi) {
+      $('loi-vao').textContent = loiThan(loi);
+      $('loi-vao').hidden = false;
+    }
+    $('vao').disabled = false;
+  };
+  $('ra').onclick = function () {
+    goi('dangXuat', the).catch(function () {});
+    doiThe('');
+    xoaTrang();
+    $('ds').replaceChildren();
+  };
+
+  // Viết bài
+  function xemTruoc() {
+    const nd = $('noi-dung').value.trim();
+    const gon = nd.replace(/^(## |- )/gm, '').replace(/\s+/g, ' ');
+    const anh = $('anh').value.trim();
+    $('xem-the').replaceChildren(...veThan({
+      ngay: Date.now(), danhMuc: $('danh-muc').value, anh: anh.startsWith('https:') ? anh : '',
+      tieuDe: $('tieu-de').value.trim() || 'Tiêu đề của bạn',
+      tomTat: gon.length > 130 ? gon.slice(0, 130) + '…' : gon || 'Vài dòng đầu của bài sẽ hiện ở đây.'
+    }));
+    $('xem-noi-dung').hidden = !nd;
+    $('xem-noi-dung').replaceChildren(veNoiDung(nd));
+    $('bo-anh').hidden = !anh;
+  }
+  $('f-bai').addEventListener('input', xemTruoc);
+  $('bo-anh').onclick = function () { $('anh').value = ''; xemTruoc(); };
+
+  function dienForm(b) {
+    dangSua = b.id;
+    $('tieu-de').value = b.tieuDe;
+    $('danh-muc').value = b.danhMuc;
+    if ($('danh-muc').selectedIndex < 0) $('danh-muc').selectedIndex = 0;
+    $('anh').value = b.anh;
+    $('noi-dung').value = b.noiDung;
+    $('ten-form').textContent = b.id ? 'Sửa bài' : 'Viết bài mới';
+    $('huy').hidden = !b.id;
+    xemTruoc();
+  }
+  function xoaTrang() { dienForm({ id: '', tieuDe: '', danhMuc: DL.danhMuc[0], anh: '', noiDung: '' }); }
+  $('huy').onclick = xoaTrang;
+
+  function khoaNut(khoa) {
+    document.querySelectorAll('#nha button, #nha input[type=file]').forEach(function (n) { n.disabled = khoa; });
+  }
+
+  $('f-bai').onsubmit = async function (e) {
+    e.preventDefault();
+    const tt = (e.submitter && e.submitter.dataset.tt) || 'dang';
+    khoaNut(true);
+    try {
+      await goiChu('luuBai', {
+        id: dangSua, tieuDe: $('tieu-de').value, danhMuc: $('danh-muc').value,
+        anh: $('anh').value, noiDung: $('noi-dung').value, trangThai: tt
+      });
+      xoaTrang();
+      bao(tt === 'dang' ? 'Đã đăng bài lên trang chính.' : 'Đã lưu nháp, khách chưa thấy bài này.');
+      await taiDs();
+    } catch (loi) { bao(loiThan(loi), true); }
+    khoaNut(false);
+  };
+
+  // Thu nhỏ ảnh ngay trên máy trước khi gửi lên Drive
+  async function thuNho(tep) {
+    const link = URL.createObjectURL(tep);
+    try {
+      const anh = new Image();
+      anh.src = link;
+      try { await anh.decode(); } catch (e) { throw new Error('Không đọc được ảnh này. Bạn thử ảnh JPG hoặc PNG nhé.'); }
+      const tiLe = Math.min(1, 1400 / Math.max(anh.naturalWidth, anh.naturalHeight));
+      const c = tao('canvas');
+      c.width = Math.max(1, Math.round(anh.naturalWidth * tiLe));
+      c.height = Math.max(1, Math.round(anh.naturalHeight * tiLe));
+      const but = c.getContext('2d');
+      but.fillStyle = '#fff';
+      but.fillRect(0, 0, c.width, c.height);
+      but.drawImage(anh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    } finally { URL.revokeObjectURL(link); }
+  }
+  // Chọn ảnh từ máy, tải lên Drive rồi điền link vào ô
+  function noiTep(idTep, idChu, idO, xong) {
+    $(idTep).onchange = async function () {
+      const tep = $(idTep).files[0];
+      if (!tep) return;
+      khoaNut(true);
+      $(idChu).textContent = 'Đang tải ảnh…';
+      try {
+        $(idO).value = await goiChu('taiAnh', await thuNho(tep));
+        xong();
+      } catch (loi) { bao(loiThan(loi), true); }
+      $(idChu).textContent = 'Chọn ảnh từ máy';
+      $(idTep).value = '';
+      khoaNut(false);
+    };
+  }
+  noiTep('tep', 'chu-anh', 'anh', xemTruoc);
+
+  // Nút xoá phải bấm hai lần
+  function nutXoa(nhan, viec) {
+    const xoa = tao('button', 'nut-chu xoa', 'Xoá');
+    xoa.type = 'button';
+    xoa.setAttribute('aria-label', 'Xoá ' + nhan);
+    let chac = false;
+    xoa.onclick = async function () {
+      if (!chac) {
+        chac = true;
+        xoa.textContent = 'Bấm lần nữa để xoá';
+        xoa.setAttribute('aria-label', 'Bấm lần nữa để xoá ' + nhan);
+        setTimeout(function () { chac = false; xoa.textContent = 'Xoá'; xoa.setAttribute('aria-label', 'Xoá ' + nhan); }, 4000);
+        return;
+      }
+      khoaNut(true);
+      try { await viec(); } catch (loi) { bao(loiThan(loi), true); }
+      khoaNut(false);
+    };
+    return xoa;
+  }
+
+  // Chuyển giữa Bài viết và Các vị yến
+  function chonMuc(muc) {
+    ['bai', 'vi', 'logo'].forEach(function (m) {
+      $('muc-' + m).hidden = m !== muc;
+      $('nut-' + m).setAttribute('aria-pressed', String(m === muc));
+    });
+  }
+  $('nut-bai').onclick = function () { chonMuc('bai'); };
+  $('nut-vi').onclick = function () { chonMuc('vi'); if (!$('ds-vi').children.length) taiVi(); };
+  $('nut-logo').onclick = function () { chonMuc('logo'); };
+
+  // Logo
+  function xemLogo() {
+    const link = $('logo-link').value.trim();
+    veLogo($('xem-logo'), link.startsWith('https:') ? link : '');
+  }
+  $('logo-link').addEventListener('input', xemLogo);
+  $('logo-chim').onclick = function () { $('logo-link').value = ''; xemLogo(); };
+  noiTep('logo-tep', 'logo-chu', 'logo-link', xemLogo);
+  $('f-logo').onsubmit = async function (e) {
+    e.preventDefault();
+    khoaNut(true);
+    try {
+      const link = await goiChu('luuLogo', $('logo-link').value);
+      datLogo(link);
+      nhoLogo(link);
+      bao(link ? 'Đã đổi logo ở cả hai trang.' : 'Đã dùng lại chim yến làm logo.');
+    } catch (loi) { bao(loiThan(loi), true); }
+    khoaNut(false);
+  };
+  taiLogo().then(function (link) { if (!$('logo-link').value) { $('logo-link').value = link; xemLogo(); } });
+
+  // Các vị yến
+  let viSua = '';
+  function docFormVi() {
+    return {
+      id: viSua, ten: $('vi-ten').value.trim(), gia: $('vi-gia').value.trim(), loi: $('vi-loi').value.trim(),
+      anh: $('vi-anh').value.trim(), topping: $('vi-topping').value, mau: $('vi-mau').value
+    };
+  }
+  function xemVi() {
+    const v = docFormVi();
+    $('vi-bo-anh').hidden = !v.anh;
+    if (!v.anh.startsWith('https:')) v.anh = '';
+    $('xem-vi').style.backgroundColor = v.mau;
+    $('xem-vi').replaceChildren(veHinhVi(v, true), tao('h3', '', v.ten || 'Tên vị yến'),
+      tao('p', '', v.loi ? '“' + v.loi + '”' : 'Lời giới thiệu sẽ hiện ở đây.'), tao('strong', '', v.gia || 'Nhắn Nhà Mộc để hỏi giá'));
+  }
+  function dienVi(v) {
+    viSua = v.id;
+    $('vi-ten').value = v.ten;
+    $('vi-gia').value = v.gia;
+    $('vi-loi').value = v.loi;
+    $('vi-anh').value = v.anh;
+    $('vi-topping').value = v.topping;
+    $('vi-mau').value = v.mau.toLowerCase();
+    $('ten-form-vi').textContent = v.id ? 'Sửa vị ' + v.ten : 'Thêm vị mới';
+    $('vi-huy').hidden = !v.id;
+    xemVi();
+  }
+  function viTrang() { dienVi({ id: '', ten: '', gia: '', loi: '', anh: '', topping: '', mau: '#ffe7a3' }); }
+  $('f-vi').addEventListener('input', xemVi);
+  $('vi-huy').onclick = viTrang;
+  $('vi-bo-anh').onclick = function () { $('vi-anh').value = ''; xemVi(); };
+  noiTep('vi-tep', 'vi-chu-anh', 'vi-anh', xemVi);
+  $('f-vi').onsubmit = async function (e) {
+    e.preventDefault();
+    khoaNut(true);
+    try {
+      const v = await goiChu('luuVi', docFormVi());
+      viTrang();
+      bao('Đã lưu vị “' + v.ten + '” lên trang chính.');
+      await taiVi();
+    } catch (loi) { bao(loiThan(loi), true); }
+    khoaNut(false);
+  };
+  async function taiVi() {
+    $('tin-vi').textContent = 'Đang lấy danh sách…';
+    try {
+      const ds = await goi('layCacVi');
+      $('tin-vi').textContent = '';
+      $('ds-vi').replaceChildren(...ds.map(function (v) {
+        const li = tao('li'), chu = tao('div'), sua = tao('button', 'nut-chu', 'Sửa');
+        chu.append(tao('strong', '', v.ten), tao('span', 'dong-phu', v.gia || 'Chưa có giá'));
+        sua.type = 'button';
+        sua.setAttribute('aria-label', 'Sửa vị ' + v.ten);
+        sua.onclick = function () { dienVi(v); $('ten-form-vi').scrollIntoView({ block: 'center' }); $('vi-ten').focus({ preventScroll: true }); };
+        li.append(veHinhVi(v), chu, sua, nutXoa('vị ' + v.ten, async function () {
+          await goiChu('xoaVi', v.id);
+          if (viSua === v.id) viTrang();
+          bao('Đã xoá vị “' + v.ten + '”.');
+          await taiVi();
+        }));
+        return li;
+      }));
+    } catch (loi) {
+      $('tin-vi').textContent = loiThan(loi).includes('Unknown function')
+        ? 'Apps Script đang chạy bản cũ. Hãy dán Code.gs mới rồi triển khai phiên bản mới.'
+        : 'Chưa lấy được danh sách. Bạn tải lại trang nhé.';
+    }
+  }
+  viTrang();
+
+  // Danh sách bài
+  async function taiDs() {
+    $('tin-ds').textContent = 'Đang lấy danh sách…';
+    try {
+      const ds = await goiChu('layTatCaBai');
+      $('tin-ds').textContent = ds.length ? '' : 'Chưa có bài nào. Viết bài đầu tiên ở khung phía trên nhé!';
+      $('ds').replaceChildren(...ds.map(dongBai));
+    } catch (loi) {
+      $('tin-ds').textContent = 'Chưa lấy được danh sách bài.';
+      bao(loiThan(loi), true);
+    }
+  }
+  function dongBai(b) {
+    const li = tao('li'), chu = tao('div');
+    chu.append(tao('strong', '', b.tieuDe), tao('span', 'dong-phu', (b.trangThai === 'nhap' ? 'Bản nháp, ' : 'Đã đăng, ') + ngayViet(b.ngay)));
+    const sua = tao('button', 'nut-chu', 'Sửa');
+    sua.type = 'button';
+    sua.setAttribute('aria-label', 'Sửa bài ' + b.tieuDe);
+    sua.onclick = function () { dienForm(b); $('ten-form').scrollIntoView({ block: 'center' }); $('tieu-de').focus({ preventScroll: true }); };
+    li.append(chu, sua, nutXoa('bài ' + b.tieuDe, async function () {
+      await goiChu('xoaBai', b.id);
+      if (dangSua === b.id) xoaTrang();
+      bao('Đã xoá bài “' + b.tieuDe + '”.');
+      await taiDs();
+    }));
+    return li;
+  }
+
+  xoaTrang();
+  if (the) { doiThe(the); taiDs(); }
+</script>
+</body>
+</html>
