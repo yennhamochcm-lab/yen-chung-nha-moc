@@ -213,7 +213,38 @@
   .chat-chon { flex: none; max-height: 250px; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 14px; border-top: 1px solid var(--vien); display: flex; flex-wrap: wrap; gap: 8px; }
   .chat-chon .nut { white-space: normal; text-align: left; padding: 4px 15px; font-size: 14px; }
 
+  /* Đặt hàng: ngăn kéo bên phải */
+  #dat { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(460px, 100%); height: 100dvh; max-height: none; border-radius: 28px 0 0 28px; overflow: hidden; }
+  #dat[open] { display: flex; flex-direction: column; animation: truot .25s ease-out; }
+  @keyframes truot { from { transform: translateX(60px); opacity: 0; } }
+  .dat-dau { flex: none; background: var(--thong); color: #fff; padding: 16px 16px 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dat-dau h2 { font-size: 24px; }
+  .dat-dau .nut { background: #1E5444; color: #fff; }
+  .dat-dau .nut:hover { background: #2A6A57; }
+  #f-dat, #dat-xong { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .dat-than { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px; display: grid; gap: 18px; align-content: start; }
+  .dat-than h3 { font-size: 20px; }
+  .dat-vi { list-style: none; margin: 0; padding: 0; }
+  .dat-vi li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--vien); }
+  .dat-vi .hinh { flex: none; width: 48px; height: 52px; }
+  .dat-vi .hinh svg { height: 50px; }
+  .dat-vi .hinh img { height: 48px; border-radius: 10px; }
+  .dat-vi .ten { flex: 1; min-width: 0; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .dat-vi .ten span { display: block; font-weight: 400; }
+  .dem { flex: none; display: flex; align-items: center; }
+  .dem button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bang); font-size: 22px; line-height: 1; }
+  .dem button:disabled { opacity: .4; cursor: default; }
+  .dem output { min-width: 34px; text-align: center; font-weight: 600; }
+  .dat-than label { font-weight: 600; display: grid; gap: 6px; }
+  .dat-than input, .dat-than textarea { width: 100%; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; font-weight: 400; }
+  .dat-than textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+  .dat-cuoi { flex: none; border-top: 1px solid var(--vien); padding: 14px 24px 18px; display: grid; gap: 12px; }
+  .dat-cuoi .nut { width: 100%; }
+  #dat-mon { white-space: pre-line; }
+
   @media (max-width: 760px) {
+    #dat { border-radius: 0; }
+    .dat-than { padding-inline: 20px; }
     #chat { inset: auto 10px 10px 10px; width: auto; max-height: 72dvh; }
     .mo-dau .khung, .ban-chon { grid-template-columns: 1fr; }
     .mo-dau .khung { gap: 0; }
@@ -428,7 +459,7 @@
       <a href="#cach-chung">Cách chưng</a>
       <a href="#bai-viet">Chuyện Nhà Mộc</a>
     </nav>
-    <a class="nut nho" href="#lien-he">Đặt yến</a>
+    <button class="nut nho mo-dat" type="button">Đặt yến</button>
   </div>
 </header>
 
@@ -440,7 +471,7 @@
         <h1>Noel này, tặng nhau hũ yến nhỏ</h1>
         <p>Yến chưng sẵn trong hũ thuỷ tinh, ngọt nhẹ, mở nắp là ăn được ngay.</p>
         <div class="hai-nut">
-          <a class="nut" href="#lien-he">Đặt quà Noel</a>
+          <button class="nut mo-dat" type="button">Đặt quà Noel</button>
           <a class="nut phu" href="#cac-vi">Chọn vị yến</a>
         </div>
       </div>
@@ -481,7 +512,7 @@
           <h3 id="ten-vi"></h3>
           <p id="cau-noi" aria-live="polite"></p>
           <span class="gia" id="gia"></span>
-          <a class="nut" href="#lien-he">Đặt vị này</a>
+          <button class="nut" id="dat-vi" type="button">Đặt vị này</button>
         </div>
       </div>
     </div>
@@ -518,9 +549,9 @@
     </div>
     <div class="ruy-bang"><svg class="no" viewBox="0 0 170 100" aria-hidden="true"><g fill="#FFC95C" stroke="#E0A532" stroke-width="4" stroke-linejoin="round"><path d="M85 52 L52 96 L74 92 L85 62 L96 92 L118 96 Z"/><path d="M85 48 Q30 -14 10 22 Q2 66 85 48 Z"/><path d="M85 48 Q140 -14 160 22 Q168 66 85 48 Z"/><rect x="70" y="34" width="30" height="28" rx="10"/></g></svg></div>
     <div class="ngan">
-      <h2>Nhắn Nhà Mộc để đặt yến</h2>
-      <p>Bạn cho biết vị yến, số hũ và địa chỉ nhận là được.</p>
-      <div class="hai-nut" id="nut-lien-he"></div>
+      <h2>Đặt yến Nhà Mộc</h2>
+      <p>Điền đơn ngay trên web, hoặc nhắn, gọi thẳng cho Nhà Mộc.</p>
+      <div class="hai-nut" id="nut-lien-he"><button class="nut mo-dat" type="button">Đặt hàng</button></div>
       <p id="cho-ban" hidden></p>
     </div>
   </section>
@@ -538,6 +569,35 @@
   </div>
   <div class="chat-tin" id="chat-tin" role="log" aria-live="polite" tabindex="0" aria-label="Nội dung chat"></div>
   <div class="chat-chon" id="chat-chon"></div>
+</dialog>
+
+<dialog id="dat" aria-labelledby="dat-ten">
+  <div class="dat-dau"><h2 id="dat-ten">Đặt yến Nhà Mộc</h2><button class="nut nho" id="dong-dat" type="button">Đóng</button></div>
+  <form id="f-dat">
+    <div class="dat-than">
+      <h3>Bạn chọn vị nào?</h3>
+      <ul class="dat-vi" id="dat-vi-ds"></ul>
+      <h3>Giao tới đâu?</h3>
+      <label>Tên người nhận<input type="text" id="dat-khach" autocomplete="name" maxlength="80" required></label>
+      <label>Số điện thoại<input type="tel" id="dat-sdt" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+      <label>Địa chỉ nhận<textarea id="dat-dc" autocomplete="street-address" maxlength="300" required></textarea></label>
+      <label>Ghi chú (không bắt buộc)<textarea id="dat-gc" maxlength="500" placeholder="Ví dụ: giao buổi chiều, gói làm quà"></textarea></label>
+      <p class="dong-phu">Nhà Mộc chỉ dùng thông tin này để liên hệ và giao đơn của bạn.</p>
+    </div>
+    <div class="dat-cuoi">
+      <p class="thong-bao loi" id="dat-loi" role="alert" hidden></p>
+      <strong id="dat-tong" aria-live="polite"></strong>
+      <button class="nut" id="dat-gui">Gửi đơn</button>
+    </div>
+  </form>
+  <div id="dat-xong" hidden>
+    <div class="dat-than">
+      <h3 id="dat-ma" tabindex="-1"></h3>
+      <p id="dat-mon"></p>
+      <p id="dat-hen"></p>
+    </div>
+    <div class="dat-cuoi" id="dat-tiep"></div>
+  </div>
 </dialog>
 
 <dialog id="doc" aria-labelledby="doc-tieu-de">
@@ -563,7 +623,97 @@
       return nut;
     }));
     chonVi(Math.max(0, ds.findIndex(function (v) { return v.ten === tenCu; })));
+    veGio();
   }
+  // Đặt hàng. gio: mã vị -> số hũ
+  const gio = {};
+  let maGui = '';
+  // Giống giaSo_ trong Code.gs; số tiền chính thức do máy chủ tính.
+  function giaSo(gia) {
+    const so = String(gia).match(/\d[\d.,]*/g) || [];
+    if (so.length !== 1 || /từ|khoảng|hơn/i.test(gia)) return 0;
+    if (/^\d{2,3}$/.test(so[0]) && /\d\s*k(?![a-zà-ỹ])/i.test(gia)) return Number(so[0]) * 1000;
+    const gon = so[0].replace(/[.,]$/, '');
+    return /^(\d{1,3}([.,]\d{3})+|\d{4,8})$/.test(gon) ? Number(gon.replace(/[.,]/g, '')) : 0;
+  }
+  function tinhGio() {
+    let soHu = 0, tien = 0, du = true;
+    cacVi.forEach(function (v) {
+      if (!gio[v.id]) return;
+      const g = giaSo(v.gia);
+      if (!g) du = false;
+      soHu += gio[v.id]; tien += g * gio[v.id];
+    });
+    $('dat-tong').textContent = !soHu ? 'Chưa chọn hũ nào' : soHu + ' hũ, ' + (du ? 'tạm tính ' + tien.toLocaleString('vi-VN') + 'đ (chưa gồm phí giao)' : 'Nhà Mộc sẽ báo giá khi xác nhận');
+  }
+  function veGio() {
+    const ds = cacVi.filter(function (v) { return v.id; });
+    Object.keys(gio).forEach(function (id) { if (!ds.some(function (v) { return v.id === id; })) delete gio[id]; });
+    $('dat-vi-ds').replaceChildren(...ds.map(function (v) {
+      const li = tao('li'), ten = tao('div', 'ten', v.ten), dem = tao('div', 'dem'), so = tao('output');
+      ten.append(tao('span', 'dong-phu', v.gia || 'Giá báo khi xác nhận'));
+      const bot = tao('button', '', '−'), them = tao('button', '', '+');
+      bot.type = them.type = 'button';
+      bot.setAttribute('aria-label', 'Bớt một hũ ' + v.ten);
+      them.setAttribute('aria-label', 'Thêm một hũ ' + v.ten);
+      const doi = function (n) {
+        const moi = Math.min(99, Math.max(0, (gio[v.id] || 0) + n));
+        if (moi) gio[v.id] = moi; else delete gio[v.id];
+        so.textContent = moi;
+        bot.disabled = !moi; them.disabled = moi === 99;
+        tinhGio();
+      };
+      bot.onclick = function () { doi(-1); };
+      them.onclick = function () { doi(1); };
+      dem.append(bot, so, them);
+      li.append(veHinhVi(v), ten, dem);
+      doi(0);
+      return li;
+    }));
+    if (!ds.length) $('dat-vi-ds').append(tao('li', '', 'Đang lấy danh sách vị yến…'));
+    tinhGio();
+  }
+  function moDat() {
+    $('f-dat').hidden = false;
+    $('dat-xong').hidden = $('dat-loi').hidden = true;
+    if (!maGui) maGui = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12).padEnd(8, '0');
+    if (!$('dat').open) $('dat').showModal();
+  }
+  document.querySelectorAll('.mo-dat').forEach(function (n) { n.onclick = moDat; });
+  $('dat-vi').onclick = function () {
+    const v = cacVi[viChon];
+    if (v.id && !gio[v.id]) { gio[v.id] = 1; veGio(); }
+    moDat();
+  };
+  $('dong-dat').onclick = function () { $('dat').close(); };
+  $('f-dat').onsubmit = async function (e) {
+    e.preventDefault();
+    $('dat-loi').hidden = true;
+    $('dat-gui').disabled = true;
+    $('dat-gui').textContent = 'Đang gửi…';
+    try {
+      if (!Object.keys(gio).length) throw new Error('Bạn chọn ít nhất một hũ nhé.');
+      const d = await goi('datHang', {
+        maGui: maGui, mon: Object.assign({}, gio), ten: $('dat-khach').value, sdt: $('dat-sdt').value, diaChi: $('dat-dc').value, ghiChu: $('dat-gc').value
+      });
+      maGui = '';
+      Object.keys(gio).forEach(function (id) { delete gio[id]; });
+      $('dat-gc').value = '';
+      veGio();
+      $('dat-ma').textContent = 'Nhà Mộc đã nhận đơn ' + d.ma;
+      $('dat-mon').textContent = d.mon + '\nTổng: ' + d.soHu + ' hũ, ' + (d.tamTinh === 'Chờ báo giá' ? 'giá báo khi xác nhận' : 'tạm tính ' + d.tamTinh);
+      $('dat-hen').textContent = 'Nhà Mộc sẽ liên hệ số ' + d.sdt + ' để xác nhận giá, phí giao và giờ giao. Bạn chưa cần trả tiền lúc này.';
+      $('f-dat').hidden = true;
+      $('dat-xong').hidden = false;
+      $('dat-ma').focus();
+    } catch (loi) {
+      $('dat-loi').textContent = loiThan(loi).includes('kết nối') ? 'Chưa gửi được đơn. Bạn kiểm tra mạng rồi bấm gửi lại, đơn không bị trùng đâu.' : loiThan(loi).includes('Unknown function') ? 'Chưa nhận đơn trên web được. Bạn nhắn Zalo cho Nhà Mộc nhé.' : loiThan(loi);
+      $('dat-loi').hidden = false;
+    }
+    $('dat-gui').disabled = false;
+    $('dat-gui').textContent = 'Gửi đơn';
+  };
+
   function chonVi(i) {
     const vi = cacVi[i];
     viChon = i;
@@ -635,14 +785,18 @@
     if (link.startsWith('https:')) { a.target = '_blank'; a.rel = 'noopener'; }
     $('nut-lien-he').append(a);
   }
-  if (ch.zalo) nutLienHe('Nhắn Zalo', 'https://zalo.me/' + ch.zalo.replace(/\D/g, ''));
-  if (ch.sdt) nutLienHe('Gọi ' + ch.sdt, 'tel:' + ch.sdt.replace(/[^\d+]/g, ''), !!ch.zalo);
+  if (ch.zalo) nutLienHe('Nhắn Zalo', 'https://zalo.me/' + ch.zalo.replace(/\D/g, ''), true);
+  if (ch.sdt) nutLienHe('Gọi ' + ch.sdt, 'tel:' + ch.sdt.replace(/[^\d+]/g, ''), true);
   if (ch.facebook.startsWith('https:')) nutLienHe('Facebook', ch.facebook, true);
-  if (!$('nut-lien-he').children.length) $('nut-lien-he').append(tao('p', '', 'S\u1ed1 li\u00ean h\u1ec7 s\u1ebd c\u00f3 trong nay mai, b\u1ea1n gh\u00e9 l\u1ea1i nh\u00e9!'));
   const choBan = [ch.diaChi, ch.gioMoCua].filter(Boolean).join(' | ');
   if (choBan) { $('cho-ban').textContent = choBan; $('cho-ban').hidden = false; }
 
-  // Trợ lý: câu hỏi lấy từ trang TuVan trong Google Sheet, giống bot Zalo.
+  const nutXong = tao('button', 'nut phu', 'Đóng');
+  nutXong.type = 'button';
+  nutXong.onclick = function () { $('dat').close(); };
+  $('dat-tiep').append(nutXong);
+
+  // Trợ lý: câu hỏi lấy từ trang "bot" trong Google Sheet Giá & Bot, giống bot Zalo.
   let tuVan = null, dangTaiTuVan = false;
   const linkZalo = ch.zalo ? 'https://zalo.me/' + ch.zalo.replace(/\D/g, '') : '';
   function themTin(chu, ai) {
@@ -670,8 +824,8 @@
     n.onclick = viec;
     return n;
   }
-  function nutZalo(chu) {
-    const a = tao('a', 'nut nho', chu);
+  function nutZalo(chu, phu) {
+    const a = tao('a', 'nut nho' + (phu ? ' phu' : ''), chu);
     a.href = linkZalo; a.target = '_blank'; a.rel = 'noopener';
     return a;
   }
@@ -691,7 +845,7 @@
       const con = conTuVan(d.ma);
       themTin(d.traLoi || (con.length ? 'Bạn chọn tiếp nhé:' : 'Bạn nhắn Nhà Mộc để được trả lời nhé.'), 'bot');
       const veDau = nutChat('Hỏi câu khác', function () { veDauChat('Bạn muốn hỏi thêm gì?'); }, true);
-      datLuaChon(con.length ? con.map(nutCau).concat(veDau) : (linkZalo ? [nutZalo('Nhắn Zalo đặt yến'), veDau] : [veDau]));
+      datLuaChon(con.length ? con.map(nutCau).concat(veDau) : [nutChat('Đặt hàng', moDat)].concat(linkZalo ? [nutZalo('Nhắn Zalo', true)] : [], veDau));
     }, true);
   }
   async function taiTuVan() {

@@ -133,6 +133,13 @@
   .xem-logo { background: var(--thong); color: #fff; border-radius: 18px; padding: 18px 22px; }
   #muc-logo { max-width: 680px; }
 
+  /* Đơn hàng */
+  .bao-don { background: var(--bang); border-radius: 18px; padding: 16px 20px; margin: 16px 0; display: grid; gap: 10px; }
+  .bao-don .nut { background: #fff; }
+  #ds-don li { align-items: flex-start; }
+  #ds-don p { white-space: pre-line; overflow-wrap: anywhere; }
+  .tt { flex: none; padding: 3px 12px; border-radius: 99px; background: var(--bang); font-size: 14px; font-weight: 600; }
+
   /* Bàn viết */
   .ban { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 28px; align-items: start; }
   .xem { position: sticky; top: 20px; display: grid; gap: 14px; }
@@ -167,7 +174,8 @@
     .dau .logo { font-size: 20px; gap: 6px; }
     .dau .logo svg { width: 36px; height: 36px; }
     .dau .logo img { height: 36px; max-width: 72px; }
-    .muc button { padding-inline: 17px; }
+    .muc { display: flex; }
+    .muc button { flex: 1 1 auto; padding-inline: 6px; font-size: 14px; }
     .dau .khung > a:not(.logo) { font-size: 15px; }
     .dau .nut.nho { padding-inline: 12px; }
     .ds li { flex-wrap: wrap; gap: 0 6px; }
@@ -379,6 +387,7 @@
   <div id="nha" hidden>
     <div class="muc" role="group" aria-label="Chọn mục">
       <button type="button" id="nut-bai" aria-pressed="true">Bài viết</button>
+      <button type="button" id="nut-don" aria-pressed="false">Đơn hàng</button>
       <button type="button" id="nut-vi" aria-pressed="false">Các vị yến</button>
       <button type="button" id="nut-logo" aria-pressed="false">Logo</button>
     </div>
@@ -456,6 +465,15 @@
         </section>
       </aside>
     </div>
+    <section class="the ds" id="muc-don" hidden style="margin-top:0">
+      <div class="hang"><h1 style="font-size:34px">Đơn hàng</h1><button class="nut-chu" id="don-lai" type="button">Tải lại</button></div>
+      <div class="bao-don">
+        <p id="don-zalo"></p>
+        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Nhận báo đơn qua Zalo</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo</button></div>
+      </div>
+      <p id="tin-don" role="status"></p>
+      <ul id="ds-don"></ul>
+    </section>
     <section class="the" id="muc-logo" hidden>
       <form id="f-logo">
         <h1 style="font-size:34px">Đổi logo</h1>
@@ -533,6 +551,7 @@
     doiThe('');
     xoaTrang();
     $('ds').replaceChildren();
+    $('ds-don').replaceChildren();
   };
 
   // Viết bài
@@ -645,7 +664,7 @@
 
   // Chuyển giữa Bài viết và Các vị yến
   function chonMuc(muc) {
-    ['bai', 'vi', 'logo'].forEach(function (m) {
+    ['bai', 'don', 'vi', 'logo'].forEach(function (m) {
       $('muc-' + m).hidden = m !== muc;
       $('nut-' + m).setAttribute('aria-pressed', String(m === muc));
     });
@@ -653,6 +672,40 @@
   $('nut-bai').onclick = function () { chonMuc('bai'); };
   $('nut-vi').onclick = function () { chonMuc('vi'); if (!$('ds-vi').children.length) taiVi(); };
   $('nut-logo').onclick = function () { chonMuc('logo'); };
+
+  // Đơn hàng: khách đặt ở trang chính, lưu trong trang "don hang" của Google Sheet
+  $('nut-don').onclick = function () { chonMuc('don'); taiDon(); };
+  $('don-lai').onclick = taiDon;
+  async function taiDon() {
+    $('tin-don').textContent = 'Đang lấy đơn…';
+    try {
+      const kq = await goiChu('layDonHang');
+      $('tin-don').textContent = kq.don.length ? '' : 'Chưa có đơn nào.';
+      $('don-zalo').textContent = kq.soNguoi ? 'Có đơn mới, bot Zalo sẽ nhắn cho ' + kq.soNguoi + ' người.' : 'Chưa có ai nhận báo đơn qua Zalo. Đơn vẫn được lưu ở đây.';
+      $('don-tat').hidden = !kq.soNguoi;
+      $('ds-don').replaceChildren(...kq.don.map(function (x) {
+        const li = tao('li'), chu = tao('div'), goiKhach = tao('a', '', x.sdt);
+        goiKhach.href = 'tel:' + x.sdt.replace(/[^\d+]/g, '');
+        const khach = tao('p', '', x.ten + ', ');
+        khach.append(goiKhach, '\n' + x.diaChi + (x.ghiChu ? '\nGhi chú: ' + x.ghiChu : ''));
+        chu.append(tao('strong', '', x.ma), tao('span', 'dong-phu', x.luc), tao('p', '', x.mon + '\nTổng: ' + x.soHu + ' hũ, ' + x.tamTinh), khach);
+        li.append(chu, tao('span', 'tt', x.trangThai || 'Mới'));
+        return li;
+      }));
+    } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; bao(loiThan(loi), true); }
+  }
+  $('don-ma').onclick = async function () {
+    khoaNut(true);
+    try { $('don-zalo').textContent = 'Mở Zalo, nhắn cho Bot Yen Nha Moc đúng mã này trong 10 phút: ' + await goiChu('layMaNhanDon'); }
+    catch (loi) { bao(loiThan(loi), true); }
+    khoaNut(false);
+  };
+  $('don-tat').onclick = async function () {
+    khoaNut(true);
+    try { await goiChu('tatBaoDon'); bao('Bot Zalo sẽ không báo đơn nữa.'); } catch (loi) { bao(loiThan(loi), true); }
+    khoaNut(false);
+    taiDon();
+  };
 
   // Logo
   function xemLogo() {
