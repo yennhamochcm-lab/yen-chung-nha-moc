@@ -178,7 +178,9 @@
   .ngan { padding: 84px clamp(24px, 5vw, 64px) 64px; display: grid; gap: 14px; justify-items: start; align-content: start; grid-template-rows: auto 1fr auto; }
   .ngan h2 { font-size: clamp(28px, 3.4vw, 42px); }
   .ngan p { max-width: 36ch; }
-  .ngan .hai-nut { margin-top: 12px; }
+  .ngan .hai-nut { margin-top: 12px; width: 100%; max-width: 440px; }
+  .ngan .nut { flex: 1 1 190px; padding-inline: 12px; }
+  .ngan .nut:first-child { flex-basis: 100%; }
   .qua .nut { background: #fff; color: #A51F29; }
   .qua .nut:hover { background: #FFE9EA; }
   .qua .nut.phu { background: #A51F29; color: #fff; }
@@ -543,7 +545,7 @@
 
   <section class="khung qua" id="lien-he">
     <div class="ngan">
-      <h2>Chat với trợ lý Nhà Mộc</h2>
+      <h2>Hỏi trợ lý Nhà Mộc</h2>
       <p>Trợ lý tự động trả lời ngay về vị yến, giá, giao hàng và cách bảo quản. Bạn chỉ cần bấm chọn câu hỏi.</p>
       <div class="hai-nut"><button class="nut" id="mo-chat" type="button">Chat với trợ lý</button></div>
     </div>
