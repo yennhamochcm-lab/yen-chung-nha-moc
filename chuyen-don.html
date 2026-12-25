@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>Chuyển đơn | Nhà Mộc</title>
+<title>Đơn hàng | Nhà Mộc</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
@@ -299,7 +299,7 @@
 
 <main class="khung">
   <section class="the">
-    <h1 id="ten">Chuyển đơn</h1>
+    <h1 id="ten">Đơn hàng</h1>
     <p id="tin" role="status">Đang mở đơn…</p>
     <div id="don" hidden></div>
     <div id="chon" hidden>
@@ -342,8 +342,34 @@
     khoa(false);
   }
 
+  // Nhân viên mở link trong tin của mình: chỉ có một nút báo hoàn thành.
+  async function moXong() {
+    try {
+      const kq = await goi('xemDonXong', link);
+      ve(kq.don);
+      if (/^Hoàn thành/.test(kq.don.trangThai)) { bao('Đơn này đã báo hoàn thành rồi.'); return; }
+      $('tin').hidden = true;
+      $('hoi').textContent = 'Bạn làm xong đơn này chưa?';
+      const nut = tao('button', 'nut', 'Đã hoàn thành');
+      nut.type = 'button';
+      nut.onclick = async function () {
+        khoa(true);
+        bao('Đang báo cho chủ…');
+        try {
+          const xong = await goi('xongDon', link);
+          ve(xong.don);
+          $('chon').hidden = true;
+          bao(xong.daBao ? 'Xong! Chủ đã được báo.' : 'Đã ghi hoàn thành, nhưng Zalo chưa báo được cho chủ. Bạn nhắn chủ giúp nhé.', !xong.daBao);
+        } catch (loi) { bao(loiThan(loi), true); khoa(false); }
+      };
+      $('ds').replaceChildren(nut);
+      $('chon').hidden = false;
+    } catch (loi) { bao(loiThan(loi), true); }
+  }
+
   async function mo() {
-    if (!link) { bao('Bạn mở trang này từ link trong tin báo đơn của bot nhé.', true); return; }
+    if (!link) { bao('Bạn mở trang này từ link trong tin của bot nhé.', true); return; }
+    if (link.indexOf('X-') === 0) { await moXong(); return; }
     try {
       const kq = await goi('xemDonLink', link);
       ve(kq.don);
