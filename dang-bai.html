@@ -135,10 +135,13 @@
 
   /* Đơn hàng */
   .bao-don { background: var(--bang); border-radius: 18px; padding: 16px 20px; margin: 16px 0; display: grid; gap: 10px; }
-  .bao-don .nut { background: #fff; }
+  .bao-don .nut.phu { background: #fff; }
   .bao-don h2 { font-size: 20px; }
   .bao-don ul { list-style: none; margin: 0; padding: 0; }
   .bao-don li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .bao-don form, .nv-moi { display: grid; gap: 10px; }
+  .nv-moi { background: #fff; border-radius: 14px; padding: 16px; justify-items: start; }
+  #nv-nhan { white-space: pre-line; padding: 12px 14px; background: var(--bang); border-radius: 12px; width: 100%; overflow-wrap: anywhere; }
   .bao-don input[type="text"] { flex: 1 1 180px; width: auto; }
   #ds-don li { align-items: flex-start; }
   #ds-don p { white-space: pre-line; overflow-wrap: anywhere; }
@@ -473,13 +476,21 @@
       <div class="hang"><h1 style="font-size:34px">Đơn hàng</h1><button class="nut-chu" id="don-lai" type="button">Tải lại</button></div>
       <div class="bao-don">
         <p id="don-zalo"></p>
-        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Nhận báo đơn qua Zalo</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo</button></div>
+        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Thêm người nhận mọi đơn</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo tất cả</button></div>
       </div>
       <form class="bao-don" id="f-nv">
         <h2>Nhân viên nhận đơn</h2>
+        <p id="nv-trong">Chưa có nhân viên nào. Gõ tên bên dưới để thêm.</p>
         <ul id="ds-nv"></ul>
-        <div class="hang"><input type="text" id="nv-ten" maxlength="40" placeholder="Tên nhân viên" aria-label="Tên nhân viên" required><button class="nut phu nho">Thêm nhân viên</button></div>
-        <p id="nv-tin" role="status">Mỗi tin báo đơn có link. Bấm link, chọn nhân viên, bot sẽ gửi đơn cho người đó.</p>
+        <label>Thêm nhân viên mới
+          <span class="hang"><input type="text" id="nv-ten" maxlength="40" placeholder="Gõ tên, ví dụ: Lan" required><button class="nut nho">Thêm</button></span>
+        </label>
+        <div class="nv-moi" id="nv-moi" hidden>
+          <strong id="nv-buoc"></strong>
+          <p id="nv-nhan"></p>
+          <button class="nut nho" id="nv-chep" type="button">Chép tin nhắn</button>
+          <p class="goi-y" id="nv-cho" role="status"></p>
+        </div>
       </form>
       <p id="tin-don" role="status"></p>
       <ul id="ds-don"></ul>
@@ -652,17 +663,18 @@
   noiTep('tep', 'chu-anh', 'anh', xemTruoc);
 
   // Nút xoá phải bấm hai lần
-  function nutXoa(nhan, viec) {
-    const xoa = tao('button', 'nut-chu xoa', 'Xoá');
+  function nutXoa(nhan, viec, chu) {
+    chu = chu || 'Xoá';
+    const xoa = tao('button', 'nut-chu xoa', chu);
     xoa.type = 'button';
-    xoa.setAttribute('aria-label', 'Xoá ' + nhan);
+    xoa.setAttribute('aria-label', chu + ' ' + nhan);
     let chac = false;
     xoa.onclick = async function () {
       if (!chac) {
         chac = true;
-        xoa.textContent = 'Bấm lần nữa để xoá';
-        xoa.setAttribute('aria-label', 'Bấm lần nữa để xoá ' + nhan);
-        setTimeout(function () { chac = false; xoa.textContent = 'Xoá'; xoa.setAttribute('aria-label', 'Xoá ' + nhan); }, 4000);
+        xoa.textContent = 'Bấm lần nữa để ' + chu.toLowerCase();
+        xoa.setAttribute('aria-label', 'Bấm lần nữa để ' + chu.toLowerCase() + ' ' + nhan);
+        setTimeout(function () { chac = false; xoa.textContent = chu; xoa.setAttribute('aria-label', chu + ' ' + nhan); }, 4000);
         return;
       }
       khoaNut(true);
@@ -693,15 +705,7 @@
       $('tin-don').textContent = kq.don.length ? '' : 'Chưa có đơn nào.';
       $('don-zalo').textContent = kq.soNguoi ? 'Có đơn mới, bot Zalo sẽ nhắn cho ' + kq.soNguoi + ' người.' : 'Chưa có ai nhận báo đơn qua Zalo. Đơn vẫn được lưu ở đây.';
       $('don-tat').hidden = !kq.soNguoi;
-      $('ds-nv').replaceChildren(...(kq.nhanVien || []).map(function (n) {
-        const li = tao('li');
-        li.append(tao('strong', '', n.ten), nutXoa('nhân viên ' + n.ten, async function () {
-          await goiChu('xoaNhanVien', n.id);
-          bao('Đã xoá ' + n.ten + ' khỏi danh sách nhận đơn.');
-          await taiDon();
-        }));
-        return li;
-      }));
+      veNhanVien(kq.nhanVien || []);
       $('ds-don').replaceChildren(...kq.don.map(function (x) {
         const li = tao('li'), chu = tao('div'), goiKhach = tao('a', '', x.sdt);
         goiKhach.href = 'tel:' + x.sdt.replace(/[^\d+]/g, '');
@@ -722,21 +726,67 @@
   }
   $('don-ma').onclick = async function () {
     khoaNut(true);
-    try { $('don-zalo').textContent = 'Mở Zalo, nhắn cho Bot Yen Nha Moc đúng mã này trong 10 phút: ' + await goiChu('layMaNhanDon'); }
+    try { $('don-zalo').textContent = 'Muốn thêm một người chủ cùng nhận mọi đơn: người đó nhắn mã này cho Bot Yen Nha Moc trong 10 phút: ' + await goiChu('layMaNhanDon'); }
     catch (loi) { bao(loiThan(loi), true); }
     khoaNut(false);
   };
+
+  // Nhân viên nhận đơn
+  let nvCu = [], nvHen;
+  function veNhanVien(ds) {
+    nvCu = ds.map(function (n) { return n.id; });
+    $('nv-trong').hidden = ds.length > 0;
+    $('ds-nv').replaceChildren(...ds.map(function (n) {
+      const li = tao('li');
+      li.append(tao('strong', '', n.ten), nutXoa(n.ten, async function () {
+        await goiChu('xoaNhanVien', n.id);
+        bao('Từ giờ bot không gửi đơn cho ' + n.ten + ' nữa.');
+        await taiDon();
+      }, 'Ngừng gửi đơn'));
+      return li;
+    }));
+  }
   $('f-nv').onsubmit = async function (e) {
     e.preventDefault();
     const ten = $('nv-ten').value.trim();
     khoaNut(true);
     try {
       const ma = await goiChu('layMaNhanVien', ten);
-      $('nv-tin').textContent = 'Gửi mã này cho ' + ten + ': ' + ma + '. ' + ten + ' mở Zalo, nhắn mã cho Bot Yen Nha Moc trong 6 giờ là xong. Sau đó bấm Tải lại để thấy tên.';
+      $('nv-buoc').textContent = 'Gửi tin này cho ' + ten + ':';
+      $('nv-nhan').textContent = 'Bạn mở Zalo, vào Bot Yen Nha Moc, nhắn đúng mã này để nhận đơn của Nhà Mộc:\n' + ma;
+      $('nv-cho').textContent = 'Đang chờ ' + ten + ' nhắn mã cho bot. Mã dùng được trong 6 giờ, bạn cứ đóng trang này cũng được.';
+      $('nv-chep').hidden = false;
+      $('nv-moi').hidden = false;
       $('nv-ten').value = '';
+      choNhanVien(ten, 60);
     } catch (loi) { bao(loiThan(loi), true); }
     khoaNut(false);
   };
+  $('nv-chep').onclick = async function () {
+    try { await navigator.clipboard.writeText($('nv-nhan').textContent); bao('Đã chép. Bạn dán vào Zalo gửi cho nhân viên nhé.'); }
+    catch (loi) { bao('Máy không cho chép tự động. Bạn bôi đen tin rồi chép giúp nhé.', true); }
+  };
+  // Tự xem nhân viên đã nhắn mã chưa, 10 giây một lần, trong 10 phút.
+  function choNhanVien(ten, con) {
+    clearTimeout(nvHen);
+    if (!con) return;
+    nvHen = setTimeout(async function () {
+      if (!the) return;
+      try {
+        const ds = $('muc-don').hidden || document.hidden ? null : (await goiChu('layDonHang')).nhanVien;
+        const moi = ds && ds.some(function (n) { return n.ten === ten && nvCu.indexOf(n.id) < 0; });
+        if (moi) {
+          veNhanVien(ds);
+          $('nv-buoc').textContent = 'Xong! ' + ten + ' đã nối với bot.';
+          $('nv-nhan').textContent = 'Khi có đơn, bấm link trong tin báo đơn rồi chọn ' + ten + '.';
+          $('nv-cho').textContent = '';
+          $('nv-chep').hidden = true;
+          return;
+        }
+      } catch (loi) { /* mất mạng thì lần sau xem lại */ }
+      choNhanVien(ten, con - 1);
+    }, 10000);
+  }
   $('don-tat').onclick = async function () {
     khoaNut(true);
     try { await goiChu('tatBaoDon'); bao('Bot Zalo sẽ không báo đơn nữa.'); } catch (loi) { bao(loiThan(loi), true); }
