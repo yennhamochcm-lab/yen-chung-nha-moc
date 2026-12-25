@@ -131,20 +131,9 @@
   input[type="color"] { width: 100%; min-height: 48px; padding: 5px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; }
 
   .xem-logo { background: var(--thong); color: #fff; border-radius: 18px; padding: 18px 22px; }
-  #muc-logo, #muc-nv { max-width: 680px; }
+  #muc-logo { max-width: 680px; }
 
   /* Đơn hàng */
-  .bao-don { background: var(--bang); border-radius: 18px; padding: 16px 20px; margin: 16px 0; display: grid; gap: 10px; }
-  .bao-don > .hang .nut.phu { background: #fff; }
-  .bao-don h2 { font-size: 20px; }
-  .bao-don ul { list-style: none; margin: 0; padding: 0; }
-  .bao-don li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .nv-moi { display: grid; gap: 10px; }
-  .nv-moi { background: #fff; border-radius: 14px; padding: 16px; justify-items: start; }
-  .nv-moi ul { width: 100%; }
-  .nv-moi li { padding: 10px 0; border-top: 1px solid var(--vien); }
-  .nv-moi li > div { min-width: 0; overflow-wrap: anywhere; }
-  .nv-moi li strong { display: block; }
   #ds-don li { align-items: flex-start; }
   #ds-don p { white-space: pre-line; overflow-wrap: anywhere; }
   .tt { flex: none; padding: 3px 12px; border-radius: 99px; background: var(--bang); font-size: 14px; font-weight: 600; }
@@ -397,7 +386,6 @@
     <div class="muc" role="group" aria-label="Chọn mục">
       <button type="button" id="nut-bai" aria-pressed="true">Bài viết</button>
       <button type="button" id="nut-don" aria-pressed="false">Đơn hàng</button>
-      <button type="button" id="nut-nv" aria-pressed="false">Nhân viên</button>
       <button type="button" id="nut-vi" aria-pressed="false">Các vị yến</button>
       <button type="button" id="nut-logo" aria-pressed="false">Logo</button>
     </div>
@@ -479,28 +467,6 @@
       <div class="hang"><h1 style="font-size:34px">Đơn hàng</h1><button class="nut-chu" id="don-lai" type="button">Tải lại</button></div>
       <p id="tin-don" role="status"></p>
       <ul id="ds-don"></ul>
-    </section>
-    <section class="the" id="muc-nv" hidden>
-      <h1 style="font-size:34px">Nhân viên</h1>
-      <p>Những người nhận tin nhắn từ Bot Yen Nha Moc.</p>
-      <p id="tin-nv" role="status"></p>
-      <div class="bao-don" id="o-nv">
-        <h2>Nhân viên giao đơn</h2>
-        <p id="nv-trong" hidden>Chưa có nhân viên nào.</p>
-        <ul id="ds-nv"></ul>
-        <div class="nv-moi">
-          <strong>Thêm nhân viên</strong>
-          <p>Nhờ nhân viên mở Bot Yen Nha Moc trên Zalo và nhắn “hi”. Tên họ tự hiện ở đây, bạn bấm Thêm.</p>
-          <button class="nut phu nho" id="nv-chep" type="button">Chép tin nhờ nhân viên</button>
-          <ul id="ds-moi"></ul>
-          <p class="goi-y" id="nv-cho" role="status"></p>
-        </div>
-      </div>
-      <div class="bao-don">
-        <h2>Chủ quán</h2>
-        <p id="don-zalo"></p>
-        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Thêm người nhận mọi đơn</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo tất cả</button></div>
-      </div>
     </section>
     <section class="the" id="muc-logo" hidden>
       <form id="f-logo">
@@ -670,8 +636,8 @@
   noiTep('tep', 'chu-anh', 'anh', xemTruoc);
 
   // Nút xoá phải bấm hai lần
-  function nutXoa(nhan, viec, chu) {
-    chu = chu || 'Xoá';
+  function nutXoa(nhan, viec) {
+    const chu = 'Xoá';
     const xoa = tao('button', 'nut-chu xoa', chu);
     xoa.type = 'button';
     xoa.setAttribute('aria-label', chu + ' ' + nhan);
@@ -693,7 +659,7 @@
 
   // Chuyển giữa Bài viết và Các vị yến
   function chonMuc(muc) {
-    ['bai', 'don', 'nv', 'vi', 'logo'].forEach(function (m) {
+    ['bai', 'don', 'vi', 'logo'].forEach(function (m) {
       $('muc-' + m).hidden = m !== muc;
       $('nut-' + m).setAttribute('aria-pressed', String(m === muc));
     });
@@ -704,18 +670,12 @@
 
   // Đơn hàng: khách đặt ở trang chính, lưu trong trang "don hang" của Google Sheet
   $('nut-don').onclick = function () { chonMuc('don'); taiDon(); };
-  $('nut-nv').onclick = function () { chonMuc('nv'); taiDon(); xemNguoiMoi(60); };
   $('don-lai').onclick = taiDon;
   async function taiDon() {
     $('tin-don').textContent = 'Đang lấy đơn…';
-    $('tin-nv').textContent = 'Đang lấy danh sách…';
     try {
       const kq = await goiChu('layDonHang');
       $('tin-don').textContent = kq.don.length ? '' : 'Chưa có đơn nào.';
-      $('don-zalo').textContent = kq.soNguoi ? 'Đang có ' + kq.soNguoi + ' người nhận mọi đơn mới.' : 'Chưa có ai nhận đơn mới qua Zalo. Đơn vẫn được lưu ở tab Đơn hàng.';
-      $('don-tat').hidden = !kq.soNguoi;
-      $('tin-nv').textContent = '';
-      veNhanVien(kq);
       $('ds-don').replaceChildren(...kq.don.map(function (x) {
         const li = tao('li'), chu = tao('div'), goiKhach = tao('a', '', x.sdt);
         goiKhach.href = 'tel:' + x.sdt.replace(/[^\d+]/g, '');
@@ -723,7 +683,7 @@
         khach.append(goiKhach, '\n' + x.diaChi + (x.ghiChu ? '\nGhi chú: ' + x.ghiChu : ''));
         chu.append(tao('strong', '', x.ma), tao('span', 'dong-phu', x.luc), tao('p', '', x.mon + '\nTổng: ' + x.soHu + ' hũ, ' + x.tamTinh), khach);
         if (x.link) {
-          const chuyen = tao('a', 'nut phu nho', 'Chuyển nhân viên');
+          const chuyen = tao('a', 'nut phu nho', 'Báo nhân viên');
           chuyen.href = 'chuyen-don.html#' + x.link;
           chuyen.target = '_blank';
           chuyen.style.marginTop = '10px';
@@ -732,72 +692,8 @@
         li.append(chu, tao('span', 'tt', x.trangThai || 'Mới'));
         return li;
       }));
-    } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; $('tin-nv').textContent = 'Chưa lấy được danh sách.'; bao(loiThan(loi), true); }
+    } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; bao(loiThan(loi), true); }
   }
-  $('don-ma').onclick = async function () {
-    khoaNut(true);
-    try { $('don-zalo').textContent = 'Muốn thêm một người chủ cùng nhận mọi đơn: người đó nhắn mã này cho Bot Yen Nha Moc trong 10 phút: ' + await goiChu('layMaNhanDon'); }
-    catch (loi) { bao(loiThan(loi), true); }
-    khoaNut(false);
-  };
-
-  // Nhân viên nhận đơn
-  let nvHen;
-  function veNhanVien(kq) {
-    const ds = kq.nhanVien || [], moi = kq.moiNhan || [];
-    $('nv-trong').hidden = ds.length > 0;
-    $('ds-nv').replaceChildren(...ds.map(function (n) {
-      const li = tao('li');
-      li.append(tao('strong', '', n.ten), nutXoa(n.ten, async function () {
-        await goiChu('xoaNhanVien', n.id);
-        bao('Từ giờ bot không gửi đơn cho ' + n.ten + ' nữa.');
-        await taiDon();
-      }, 'Ngừng gửi đơn'));
-      return li;
-    }));
-    $('nv-cho').textContent = moi.length ? 'Khách nhắn bot cũng hiện ở đây, bạn chỉ thêm người mình biết nhé.' : 'Chưa có ai mới nhắn bot. Danh sách tự cập nhật.';
-    $('ds-moi').replaceChildren(...moi.map(function (n) {
-      const li = tao('li'), chu = tao('div'), them = tao('button', 'nut nho', 'Thêm');
-      chu.append(tao('strong', '', n.ten), tao('span', 'dong-phu', n.luc + (n.chu ? ', nhắn “' + n.chu + '”' : '')));
-      them.type = 'button';
-      them.setAttribute('aria-label', 'Thêm ' + n.ten + ' làm nhân viên');
-      them.onclick = async function () {
-        khoaNut(true);
-        try {
-          await goiChu('themNhanVien', n.id);
-          bao('Đã thêm ' + n.ten + '. Bot vừa nhắn báo cho người này.');
-          await taiDon();
-        } catch (loi) { bao(loiThan(loi), true); }
-        khoaNut(false);
-      };
-      li.append(chu, them);
-      return li;
-    }));
-  }
-  $('nv-chep').onclick = async function () {
-    try { await navigator.clipboard.writeText('Bạn mở Zalo, vào Bot Yen Nha Moc, nhắn chữ "hi" để nhận đơn của Nhà Mộc nhé.'); bao('Đã chép. Bạn dán vào Zalo gửi cho nhân viên nhé.'); }
-    catch (loi) { bao('Máy không cho chép tự động. Bạn nhắn nhân viên: vào Bot Yen Nha Moc, nhắn “hi”.', true); }
-  };
-  // Mở tab Nhân viên thì 10 giây xem lại một lần, trong 10 phút.
-  function xemNguoiMoi(con) {
-    clearTimeout(nvHen);
-    if (!con) return;
-    nvHen = setTimeout(async function () {
-      if (!the || $('muc-nv').hidden) return;
-      // Đang hỏi "Bấm lần nữa" thì chưa vẽ lại, kẻo mất nút.
-      if (!document.hidden && !$('ds-nv').textContent.includes('Bấm lần nữa')) {
-        try { veNhanVien(await goiChu('layDonHang')); } catch (loi) { /* mất mạng thì lần sau xem lại */ }
-      }
-      xemNguoiMoi(con - 1);
-    }, 10000);
-  }
-  $('don-tat').onclick = async function () {
-    khoaNut(true);
-    try { await goiChu('tatBaoDon'); bao('Bot Zalo sẽ không báo đơn nữa.'); } catch (loi) { bao(loiThan(loi), true); }
-    khoaNut(false);
-    taiDon();
-  };
-
   // Logo
   function xemLogo() {
     const link = $('logo-link').value.trim();

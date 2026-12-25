@@ -303,7 +303,7 @@
     <p id="tin" role="status">Đang mở đơn…</p>
     <div id="don" hidden></div>
     <div id="chon" hidden>
-      <h2 style="margin-bottom:12px">Giao cho ai?</h2>
+      <h2 id="hoi" style="margin-bottom:12px">Báo cho ai?</h2>
       <div id="ds"></div>
     </div>
   </section>
@@ -330,28 +330,35 @@
 
   function khoa(k) { $('ds').querySelectorAll('button').forEach(function (n) { n.disabled = k; }); }
 
+  async function gui(nv) {
+    khoa(true);
+    bao('Đang báo cho nhân viên…');
+    try {
+      const kq = await goi('chuyenDon', link, nv.id);
+      ve(kq.don);
+      bao('Xong! Bot đã báo cho ' + kq.duoc.join(', ') + '.' + (kq.hong.length ? ' Chưa gửi được cho ' + kq.hong.join(', ') + '.' : ''), kq.hong.length > 0);
+      $('hoi').textContent = 'Báo thêm hoặc báo lại';
+    } catch (loi) { bao(loiThan(loi), true); }
+    khoa(false);
+  }
+
   async function mo() {
     if (!link) { bao('Bạn mở trang này từ link trong tin báo đơn của bot nhé.', true); return; }
     try {
       const kq = await goi('xemDonLink', link);
       ve(kq.don);
       $('tin').hidden = true;
-      if (!kq.nhanVien.length) { bao('Chưa có nhân viên nào. Bạn vào trang đăng bài, tab Nhân viên, để thêm nhé.', true); return; }
-      $('chon').hidden = false;
-      $('ds').replaceChildren(...kq.nhanVien.map(function (nv) {
+      if (!kq.nhanVien.length) { bao('Chưa có nhân viên nào. Bạn mở Google Sheet “Giá & Bot”, trang “nguoi dung”, đổi Vai trò của người đó thành Nhân viên nhé.', true); return; }
+      const ds = kq.nhanVien.length > 1 ? kq.nhanVien.concat({ id: 'tat-ca', ten: 'Báo tất cả' }) : kq.nhanVien;
+      $('ds').replaceChildren(...ds.map(function (nv) {
         const nut = tao('button', 'nut', nv.ten);
         nut.type = 'button';
-        nut.onclick = async function () {
-          khoa(true);
-          bao('Đang chuyển cho ' + nv.ten + '…');
-          try {
-            ve(await goi('chuyenDon', link, nv.id));
-            bao('Xong! Bot đã gửi đơn này cho ' + nv.ten + '.');
-          } catch (loi) { bao(loiThan(loi), true); }
-          khoa(false);
-        };
+        nut.onclick = function () { gui(nv); };
         return nut;
       }));
+      $('chon').hidden = false;
+      // Chỉ có một nhân viên và đơn còn mới: nhấn link là báo luôn.
+      if (ds.length === 1 && kq.don.trangThai === 'Mới') await gui(ds[0]);
     } catch (loi) { bao(loiThan(loi), true); }
   }
   // Bấm đơn khác khi trang đang mở thì tải lại đúng đơn đó.
