@@ -336,7 +336,7 @@
       const kq = await goi('xemDonLink', link);
       ve(kq.don);
       $('tin').hidden = true;
-      if (!kq.nhanVien.length) { bao('Chưa có nhân viên nào. Bạn vào trang đăng bài, mục Đơn hàng, để thêm nhân viên nhé.', true); return; }
+      if (!kq.nhanVien.length) { bao('Chưa có nhân viên nào. Bạn vào trang đăng bài, tab Nhân viên, để thêm nhé.', true); return; }
       $('chon').hidden = false;
       $('ds').replaceChildren(...kq.nhanVien.map(function (nv) {
         const nut = tao('button', 'nut', nv.ten);

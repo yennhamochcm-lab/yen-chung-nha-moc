@@ -131,7 +131,7 @@
   input[type="color"] { width: 100%; min-height: 48px; padding: 5px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; }
 
   .xem-logo { background: var(--thong); color: #fff; border-radius: 18px; padding: 18px 22px; }
-  #muc-logo { max-width: 680px; }
+  #muc-logo, #muc-nv { max-width: 680px; }
 
   /* Đơn hàng */
   .bao-don { background: var(--bang); border-radius: 18px; padding: 16px 20px; margin: 16px 0; display: grid; gap: 10px; }
@@ -181,7 +181,7 @@
     .dau .logo { font-size: 20px; gap: 6px; }
     .dau .logo svg { width: 36px; height: 36px; }
     .dau .logo img { height: 36px; max-width: 72px; }
-    .muc { display: flex; }
+    .muc { display: flex; flex-wrap: wrap; border-radius: 28px; }
     .muc button { flex: 1 1 auto; padding-inline: 6px; font-size: 14px; }
     .dau .khung > a:not(.logo) { font-size: 15px; }
     .dau .nut.nho { padding-inline: 12px; }
@@ -395,6 +395,7 @@
     <div class="muc" role="group" aria-label="Chọn mục">
       <button type="button" id="nut-bai" aria-pressed="true">Bài viết</button>
       <button type="button" id="nut-don" aria-pressed="false">Đơn hàng</button>
+      <button type="button" id="nut-nv" aria-pressed="false">Nhân viên</button>
       <button type="button" id="nut-vi" aria-pressed="false">Các vị yến</button>
       <button type="button" id="nut-logo" aria-pressed="false">Logo</button>
     </div>
@@ -474,13 +475,17 @@
     </div>
     <section class="the ds" id="muc-don" hidden style="margin-top:0">
       <div class="hang"><h1 style="font-size:34px">Đơn hàng</h1><button class="nut-chu" id="don-lai" type="button">Tải lại</button></div>
-      <div class="bao-don">
-        <p id="don-zalo"></p>
-        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Thêm người nhận mọi đơn</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo tất cả</button></div>
-      </div>
+      <p id="tin-don" role="status"></p>
+      <ul id="ds-don"></ul>
+    </section>
+    <section class="the" id="muc-nv" hidden>
+      <h1 style="font-size:34px">Nhân viên</h1>
+      <p>Những người nhận tin nhắn từ Bot Yen Nha Moc.</p>
+      <p id="tin-nv" role="status"></p>
       <form class="bao-don" id="f-nv">
-        <h2>Nhân viên nhận đơn</h2>
-        <p id="nv-trong">Chưa có nhân viên nào. Gõ tên bên dưới để thêm.</p>
+        <h2>Nhân viên giao đơn</h2>
+        <p>Chỉ nhận những đơn được chuyển cho mình.</p>
+        <p id="nv-trong" hidden>Chưa có nhân viên nào. Gõ tên bên dưới để thêm.</p>
         <ul id="ds-nv"></ul>
         <label>Thêm nhân viên mới
           <span class="hang"><input type="text" id="nv-ten" maxlength="40" placeholder="Gõ tên, ví dụ: Lan" required><button class="nut nho">Thêm</button></span>
@@ -492,8 +497,11 @@
           <p class="goi-y" id="nv-cho" role="status"></p>
         </div>
       </form>
-      <p id="tin-don" role="status"></p>
-      <ul id="ds-don"></ul>
+      <div class="bao-don">
+        <h2>Chủ quán</h2>
+        <p id="don-zalo"></p>
+        <div class="hang"><button class="nut phu nho" id="don-ma" type="button">Thêm người nhận mọi đơn</button><button class="nut-chu xoa" id="don-tat" type="button" hidden>Ngừng báo tất cả</button></div>
+      </div>
     </section>
     <section class="the" id="muc-logo" hidden>
       <form id="f-logo">
@@ -686,7 +694,7 @@
 
   // Chuyển giữa Bài viết và Các vị yến
   function chonMuc(muc) {
-    ['bai', 'don', 'vi', 'logo'].forEach(function (m) {
+    ['bai', 'don', 'nv', 'vi', 'logo'].forEach(function (m) {
       $('muc-' + m).hidden = m !== muc;
       $('nut-' + m).setAttribute('aria-pressed', String(m === muc));
     });
@@ -697,14 +705,17 @@
 
   // Đơn hàng: khách đặt ở trang chính, lưu trong trang "don hang" của Google Sheet
   $('nut-don').onclick = function () { chonMuc('don'); taiDon(); };
+  $('nut-nv').onclick = function () { chonMuc('nv'); taiDon(); };
   $('don-lai').onclick = taiDon;
   async function taiDon() {
     $('tin-don').textContent = 'Đang lấy đơn…';
+    $('tin-nv').textContent = 'Đang lấy danh sách…';
     try {
       const kq = await goiChu('layDonHang');
       $('tin-don').textContent = kq.don.length ? '' : 'Chưa có đơn nào.';
-      $('don-zalo').textContent = kq.soNguoi ? 'Có đơn mới, bot Zalo sẽ nhắn cho ' + kq.soNguoi + ' người.' : 'Chưa có ai nhận báo đơn qua Zalo. Đơn vẫn được lưu ở đây.';
+      $('don-zalo').textContent = kq.soNguoi ? 'Đang có ' + kq.soNguoi + ' người nhận mọi đơn mới.' : 'Chưa có ai nhận đơn mới qua Zalo. Đơn vẫn được lưu ở tab Đơn hàng.';
       $('don-tat').hidden = !kq.soNguoi;
+      $('tin-nv').textContent = '';
       veNhanVien(kq.nhanVien || []);
       $('ds-don').replaceChildren(...kq.don.map(function (x) {
         const li = tao('li'), chu = tao('div'), goiKhach = tao('a', '', x.sdt);
@@ -722,7 +733,7 @@
         li.append(chu, tao('span', 'tt', x.trangThai || 'Mới'));
         return li;
       }));
-    } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; bao(loiThan(loi), true); }
+    } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; $('tin-nv').textContent = 'Chưa lấy được danh sách.'; bao(loiThan(loi), true); }
   }
   $('don-ma').onclick = async function () {
     khoaNut(true);
@@ -773,7 +784,7 @@
     nvHen = setTimeout(async function () {
       if (!the) return;
       try {
-        const ds = $('muc-don').hidden || document.hidden ? null : (await goiChu('layDonHang')).nhanVien;
+        const ds = $('muc-nv').hidden || document.hidden ? null : (await goiChu('layDonHang')).nhanVien;
         const moi = ds && ds.some(function (n) { return n.ten === ten && nvCu.indexOf(n.id) < 0; });
         if (moi) {
           veNhanVien(ds);
