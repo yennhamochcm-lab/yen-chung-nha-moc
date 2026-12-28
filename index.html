@@ -113,6 +113,11 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  /* Clip của vị yến */
+  .clip { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; }
+  .clip.doc { width: min(270px, 100%); aspect-ratio: 9 / 16; margin-inline: auto; }
+  .clip iframe { display: block; width: 142.86%; height: 142.86%; border: 0; transform: scale(.7); transform-origin: 0 0; } /* trình phát của Drive bị cắt mép khi khung hẹp */
 </style>
 
 <style>
@@ -163,9 +168,6 @@
   .hu-lon img { height: 300px; border-radius: 24px; }
   .hu-lon svg, .hu-lon img { animation: hien .45s cubic-bezier(.2, 1.4, .4, 1); }
   @keyframes hien { from { transform: translateY(16px) rotate(-6deg) scale(.94); } }
-  .clip { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; }
-  .clip.doc { width: min(270px, 100%); aspect-ratio: 9 / 16; margin-inline: auto; }
-  .clip iframe { display: block; width: 142.86%; height: 142.86%; border: 0; transform: scale(.7); transform-origin: 0 0; } /* trình phát của Drive bị cắt mép khi khung hẹp */
   .san h3 { font-size: 32px; }
   .san p { max-width: 38ch; min-height: 5em; }
   .san .gia { font-weight: 600; }

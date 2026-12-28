@@ -113,6 +113,11 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  /* Clip của vị yến */
+  .clip { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; }
+  .clip.doc { width: min(270px, 100%); aspect-ratio: 9 / 16; margin-inline: auto; }
+  .clip iframe { display: block; width: 142.86%; height: 142.86%; border: 0; transform: scale(.7); transform-origin: 0 0; } /* trình phát của Drive bị cắt mép khi khung hẹp */
 </style>
 
 <style>
@@ -142,6 +147,9 @@
   .xem-vi { border-radius: var(--tron); padding: 24px; display: grid; gap: 10px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
   .xem-vi .hinh svg { height: 210px; }
   .xem-vi .hinh img { height: 230px; border-radius: 20px; }
+  .xem-chu { display: grid; gap: 10px; justify-items: center; }
+  .xem-clip { width: 100%; }
+  .xem-clip:empty { display: none; }
   .xem-vi h3 { font-size: 26px; }
   #muc-vi .ds { margin-top: 6px; }
   .hai-o > label { flex: 1; }
@@ -523,6 +531,14 @@
             <input type="url" id="vi-anh" placeholder="hoặc dán link ảnh https://…" aria-label="Link ảnh vị yến" pattern="https://.*">
             <span class="goi-y">Ảnh vuông là đẹp nhất. Không có ảnh thì trang dùng hũ yến vẽ.</span>
           </div>
+          <div class="nhan">Clip
+            <div class="hang">
+              <span class="nut phu nho chon-anh"><span id="vi-chu-clip">Chọn clip từ máy</span><input type="file" id="vi-tep-clip" accept="video/*" aria-label="Chọn clip vị yến từ máy"></span>
+              <a class="nut-chu" id="mo-clip" target="_blank" rel="noopener" hidden>Mở thư mục Clip</a>
+            </div>
+            <select id="vi-clip" aria-label="Clip của vị yến"></select>
+            <span class="goi-y">Khách chạm vào hũ là clip phát luôn. Clip trên 25MB thì bỏ vào thư mục Clip, rồi chọn trong danh sách này.</span>
+          </div>
           <div class="hang hai-o">
             <label>Hình trong hũ vẽ<select id="vi-topping"><option value="">Không có</option><option value="tao">Táo đỏ kỷ tử</option><option value="sen">Hạt sen</option><option value="dua">Lá dứa</option><option value="gung">Gừng</option><option value="chia">Hạt chia</option></select></label>
             <label>Màu nền<input type="color" id="vi-mau" value="#ffe7a3"></label>
@@ -535,7 +551,7 @@
       </section>
       <aside class="xem">
         <h2>Xem trước</h2>
-        <div class="xem-vi" id="xem-vi"></div>
+        <div class="xem-vi" id="xem-vi"><div class="xem-chu" id="xem-chu"></div><div class="xem-clip" id="xem-clip"></div></div>
         <section class="the ds">
           <h2>Các vị đang có</h2>
           <p id="tin-vi" role="status"></p>
@@ -837,11 +853,11 @@
   taiLogo().then(function (link) { if (!$('logo-link').value) { $('logo-link').value = link; xemLogo(); } });
 
   // Các vị yến
-  let viSua = '';
+  let viSua = '', dsClip = [], clipTuNhan = '';
   function docFormVi() {
     return {
       id: viSua, ten: $('vi-ten').value.trim(), gia: $('vi-gia').value.trim(), loi: $('vi-loi').value.trim(),
-      anh: $('vi-anh').value.trim(), topping: $('vi-topping').value, mau: $('vi-mau').value
+      anh: $('vi-anh').value.trim(), topping: $('vi-topping').value, mau: $('vi-mau').value, clip: $('vi-clip').value
     };
   }
   function xemVi() {
@@ -849,10 +865,24 @@
     $('vi-bo-anh').hidden = !v.anh;
     if (!v.anh.startsWith('https:')) v.anh = '';
     $('xem-vi').style.backgroundColor = v.mau;
-    $('xem-vi').replaceChildren(veHinhVi(v, true), tao('h3', '', v.ten || 'Tên vị yến'),
+    // Gõ chữ thì giữ nguyên khung clip, khỏi tải lại
+    const clip = v.clip === 'khong' ? '' : v.clip || clipTuNhan, cu = $('xem-vi').querySelector('.clip');
+    const khungClip = !clip ? '' : cu && cu.dataset.clip === clip ? cu : veClip({ ten: v.ten, clip: clip });
+    if (!khungClip || khungClip !== cu) $('xem-clip').replaceChildren(khungClip);
+    $('xem-chu').replaceChildren(veHinhVi(v, true), tao('h3', '', v.ten || 'Tên vị yến'),
       tao('p', '', v.loi ? '“' + v.loi + '”' : 'Lời giới thiệu sẽ hiện ở đây.'), tao('strong', '', v.gia || 'Nhắn Nhà Mộc để hỏi giá'));
   }
+  function dienClip(chon) {
+    const o = $('vi-clip'), tuNhan = dsClip.find(function (t) { return t.id === clipTuNhan; });
+    const muc = [['', 'Tự nhận theo tên file' + (tuNhan ? ': ' + tuNhan.ten : '')], ['khong', 'Không dùng clip']]
+      .concat(dsClip.map(function (t) { return [t.id, t.ten]; }));
+    if (chon && !muc.some(function (m) { return m[0] === chon; })) muc.push([chon, 'Clip đang chọn']);
+    o.replaceChildren(...muc.map(function (m) { return new Option(m[1], m[0]); }));
+    o.value = chon;
+  }
   function dienVi(v) {
+    clipTuNhan = v.clipChon ? '' : v.clip || '';
+    dienClip(v.clipChon || '');
     viSua = v.id;
     $('vi-ten').value = v.ten;
     $('vi-gia').value = v.gia;
@@ -869,6 +899,33 @@
   $('vi-huy').onclick = viTrang;
   $('vi-bo-anh').onclick = function () { $('vi-anh').value = ''; xemVi(); };
   noiTep('vi-tep', 'vi-chu-anh', 'vi-anh', xemVi);
+  $('vi-tep-clip').onchange = async function () {
+    const tep = this.files[0];
+    if (!tep) return;
+    if (tep.size > 25e6) {
+      bao('Clip này ' + Math.round(tep.size / 1e6) + 'MB, lớn quá 25MB. Bạn bỏ vào thư mục Clip trên Drive rồi chọn trong danh sách nhé.', true);
+      this.value = '';
+      return;
+    }
+    khoaNut(true);
+    $('vi-chu-clip').textContent = 'Đang tải clip, chờ chút nhé…';
+    try {
+      const chu = await new Promise(function (xong, loi) {
+        const doc = new FileReader();
+        doc.onload = function () { xong(doc.result.split(',')[1]); };
+        doc.onerror = function () { loi(new Error('Không đọc được clip này.')); };
+        doc.readAsDataURL(tep);
+      });
+      const id = await goiChu('taiClip', chu, tep.name, tep.type || 'video/mp4');
+      dsClip = dsClip.concat({ id: id, ten: tep.name });
+      dienClip(id);
+      xemVi();
+      bao('Đã tải clip lên. Bấm “Lưu vị này” để dùng clip.');
+    } catch (loi) { bao(loiThan(loi), true); }
+    $('vi-chu-clip').textContent = 'Chọn clip từ máy';
+    $('vi-tep-clip').value = '';
+    khoaNut(false);
+  };
   $('f-vi').onsubmit = async function (e) {
     e.preventDefault();
     khoaNut(true);
@@ -884,8 +941,13 @@
     $('tin-vi').textContent = 'Đang lấy danh sách…';
     try {
       const clip = await goiChu('xemClip').catch(function () { return null; });
-      $('tin-clip').textContent = 'Muốn vị nào có clip, bỏ clip vào thư mục Web > Clip trên Drive và đặt tên file giống tên vị, ví dụ “Đường phèn.mp4”.' +
-        (clip && clip.thua.length ? ' Chưa khớp vị nào: ' + clip.thua.join(', ') + '.' : '');
+      if (clip) {
+        dsClip = clip.ds;
+        $('mo-clip').href = clip.thuMuc;
+        $('mo-clip').hidden = false;
+        dienClip($('vi-clip').value);
+      }
+      $('tin-clip').textContent = clip && clip.thua.length ? 'Clip chưa gắn vị nào: ' + clip.thua.join(', ') + '. Bấm Sửa ở vị cần gắn rồi chọn trong ô Clip.' : '';
       const ds = await goi('layCacVi');
       $('tin-vi').textContent = '';
       $('ds-vi').replaceChildren(...ds.map(function (v) {
