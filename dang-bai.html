@@ -289,17 +289,18 @@
   }
 
   // Clip của một vị yến: trình phát của Google Drive, khung tự theo chiều ngang hay dọc của clip.
-  function veClip(vi) {
+  function veClip(vi, phatLuon) {
     const hop = tao('div', 'clip'), khung = tao('iframe'), hinh = new Image();
     if (!/^[\w-]{20,}$/.test(vi.clip)) return veHinhVi(vi, true);
     khung.title = 'Clip ' + vi.ten;
     khung.allow = 'autoplay; fullscreen';
     khung.allowFullscreen = true;
     khung.loading = 'lazy';
-    khung.src = 'https://drive.google.com/file/d/' + vi.clip + '/preview';
+    khung.src = 'https://drive.google.com/file/d/' + vi.clip + '/preview' + (phatLuon ? '?autoplay=1' : '');
     hinh.referrerPolicy = 'no-referrer';
     hinh.onload = function () { if (hinh.naturalHeight > hinh.naturalWidth) hop.classList.add('doc'); };
     hinh.src = 'https://drive.google.com/thumbnail?id=' + vi.clip + '&sz=w400';
+    hop.dataset.clip = vi.clip;
     hop.append(khung);
     return hop;
   }
