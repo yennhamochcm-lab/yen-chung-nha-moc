@@ -181,6 +181,16 @@
     display: grid; place-items: center; font: 800 28px/1 var(--chu-lon);
   }
   .day-den h3 { font-size: 23px; }
+  /* Giao diện nào có hình riêng cho bốn bước thì dùng thay bóng đèn */
+  .chung { position: relative; }
+  .goc-buoc, .so-buoc { display: none; }
+  .co-hinh .goc-buoc { display: block; position: absolute; top: 28px; right: clamp(16px, 4vw, 56px); width: clamp(170px, 24vw, 290px); }
+  .co-hinh .so-buoc { display: block; margin-bottom: 34px; }
+  .so-buoc svg { height: 132px; }
+  .co-hinh .day-den > svg, .co-hinh .day-den li::before { display: none; }
+  .co-hinh .day-den ol { padding: 0; position: relative; }
+  .co-hinh .day-den ol::before { content: ''; position: absolute; left: 0; right: 0; top: 130px; height: 14px; border-radius: 7px; background: #8A5636; }
+  .co-hinh .day-den .bong-so { animation-delay: calc(var(--i) * .4s); }
   .day-den li p { color: var(--chu-mo); font-size: 16px; }
 
   /* Bài viết */
@@ -284,6 +294,11 @@
     .day-den li { grid-template-columns: 56px 1fr; column-gap: 20px; text-align: left; justify-items: start; padding: 0; gap: 4px 20px; }
     .day-den li::before { width: 54px; height: 64px; grid-row: span 2; margin: 0; font-size: 22px; border-top-width: 10px; padding-top: 4px; }
     .day-den h3 { align-self: end; }
+    .co-hinh .so-buoc { grid-row: span 2; margin: 0; }
+    .so-buoc svg { height: 76px; }
+    .co-hinh .day-den ol::before { display: none; }
+    .co-hinh .goc-buoc { width: 120px; top: 10px; right: 14px; }
+    .co-hinh h2 { padding-top: 40px; }
     .qua { grid-template-columns: 1fr; }
     .qua .ruy-bang { height: 28px; }
     .qua .no { top: -34px; }
@@ -556,15 +571,16 @@
   </section>
 
   <section class="khung chung" id="cach-chung">
+    <div class="goc-buoc" id="goc-buoc"></div>
     <h2>Một hũ yến ra đời thế nào?</h2>
     <p>Không có bí quyết gì to tát, chủ yếu là chịu khó làm từ từ.</p>
     <div class="day-den">
       <svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q125 44 250 4 Q375 44 500 4 Q625 44 750 4 Q875 44 1000 4" fill="none" stroke="var(--day)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
       <ol>
-        <li style="--mau:var(--den)"><h3>Ngâm cho nở</h3><p>Tổ yến ngâm nước sạch tới khi sợi mềm và tơi ra.</p></li>
-        <li style="--mau:var(--den-2)"><h3>Nhặt cho sạch</h3><p>Soi từng chút, nhặt hết lông tơ còn sót lại.</p></li>
-        <li style="--mau:var(--den-3)"><h3>Chưng cách thuỷ</h3><p>Lửa nhỏ, nước sôi lăn tăn để sợi yến không bị nát.</p></li>
-        <li style="--mau:var(--den)"><h3>Vào hũ, đậy nắp</h3><p>Thêm topping của từng vị rồi đóng kín, sẵn sàng về nhà bạn.</p></li>
+        <li style="--mau:var(--den)"><div class="so-buoc"></div><h3>Ngâm cho nở</h3><p>Tổ yến ngâm nước sạch tới khi sợi mềm và tơi ra.</p></li>
+        <li style="--mau:var(--den-2)"><div class="so-buoc"></div><h3>Nhặt cho sạch</h3><p>Soi từng chút, nhặt hết lông tơ còn sót lại.</p></li>
+        <li style="--mau:var(--den-3)"><div class="so-buoc"></div><h3>Chưng cách thuỷ</h3><p>Lửa nhỏ, nước sôi lăn tăn để sợi yến không bị nát.</p></li>
+        <li style="--mau:var(--den)"><div class="so-buoc"></div><h3>Vào hũ, đậy nắp</h3><p>Thêm topping của từng vị rồi đóng kín, sẵn sàng về nhà bạn.</p></li>
       </ol>
     </div>
   </section>
@@ -654,6 +670,9 @@
     $('chu-nut-dat').textContent = gd.chu.nutDat;
     $('chu-chon-hu').textContent = gd.chu.chonHu;
     $('canh').innerHTML = veTranh(gd, DL.cacVi[0]);
+    $('cach-chung').classList.toggle('co-hinh', !!gd.buoc);
+    document.querySelectorAll('.so-buoc').forEach(function (o, i) { o.style.setProperty('--i', i); o.innerHTML = gd.buoc ? gd.buoc[i] : ''; });
+    $('goc-buoc').innerHTML = gd.gocBuoc || '';
     if ($('hu-lon').children.length) chonVi(viChon);
     doiTroi(gd.hieuUng);
   };
