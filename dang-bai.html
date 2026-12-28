@@ -8,10 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Giao diện Noel */
+  /* Màu mặc định. Màu theo mùa nằm trong thư mục giao-dien. */
   :root {
     --thong: #0E3A30;
-    --thong-sang: #2A7A5F;
+    --thong-nhat: #1E5444;
+    --thong-nhat-2: #2A6A57;
+    --nen-toi: #0A2C25;
+    --chu-mo: #D5E6DF;
+    --day: #7FAE9D;
+    --bang-dam: #C6DCD2;
+    --o-vien: #A9C2B8;
+    --do-dam: #B3222D;
+    --do-tham: #A51F29;
+    --do-tham-2: #8D1821;
+    --hong: #FFE9EA;
+    --den-2: #8FE0C0;
+    --den-3: #FF9DA1;
     --tuyet: #F3F8F6;
     --bang: #DCEBE4;
     --do: #CF2E39;
@@ -30,6 +42,11 @@
   }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  /* Lần đầu ghé: chờ biết giao diện đang dùng rồi mới hiện, để không bị đổi màu giữa chừng */
+  .cho-giao-dien body { visibility: hidden; }
+  .cho-giao-dien::before { content: 'Nhà Mộc'; position: fixed; inset: 0; display: grid; place-items: center; font: 800 32px/1 var(--chu-lon); color: #7A4A2E; }
+  .bong-so { animation: nhay-so 1.6s ease-in-out infinite; }
+  @keyframes nhay-so { 50% { opacity: .45; } }
   body {
     margin: 0; background: var(--tuyet); color: var(--muc);
     font: 400 17px/1.65 'Be Vietnam Pro', system-ui, sans-serif;
@@ -51,11 +68,11 @@
     background: var(--do); color: #fff; font-weight: 600; text-decoration: none;
     transition: background .18s, transform .18s;
   }
-  .nut:hover { background: #B3222D; }
+  .nut:hover { background: var(--do-dam); }
   .nut:active { transform: scale(.97); }
   .nut:disabled { opacity: .6; cursor: progress; }
   .nut.phu { background: var(--bang); color: var(--muc); }
-  .nut.phu:hover { background: #C6DCD2; }
+  .nut.phu:hover { background: var(--bang-dam); }
   .nut.nho { min-height: 44px; padding: 4px 20px; font-size: 15px; }
 
   /* Đầu trang */
@@ -107,7 +124,7 @@
   label, .nhan { font-weight: 600; display: grid; gap: 6px; }
   .goi-y { font-weight: 400; font-size: 15px; color: var(--muc-nhat); }
   input[type="text"], input[type="password"], input[type="url"], select, textarea {
-    width: 100%; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; font-weight: 400;
+    width: 100%; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid var(--o-vien); border-radius: 14px; font-weight: 400;
   }
   input:focus, select:focus, textarea:focus { outline: 3px solid var(--bo); border-color: var(--go-dam); }
   textarea { min-height: 280px; resize: vertical; line-height: 1.6; }
@@ -118,8 +135,8 @@
   .cua form { gap: 16px; }
 
   /* Chọn mục */
-  .muc { display: inline-flex; gap: 4px; padding: 5px; margin-bottom: 20px; background: #0A2C25; border-radius: 99px; }
-  .muc button { min-height: 46px; padding: 4px 24px; border: 0; border-radius: 99px; background: none; color: #D5E6DF; font-weight: 600; }
+  .muc { display: inline-flex; gap: 4px; padding: 5px; margin-bottom: 20px; background: var(--nen-toi); border-radius: 99px; }
+  .muc button { min-height: 46px; padding: 4px 24px; border: 0; border-radius: 99px; background: none; color: var(--chu-mo); font-weight: 600; }
   .muc button[aria-pressed="true"] { background: #fff; color: var(--muc); }
   #muc-vi .xem { position: static; }
   .xem-vi { border-radius: var(--tron); padding: 24px; display: grid; gap: 10px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
@@ -128,10 +145,17 @@
   .xem-vi h3 { font-size: 26px; }
   #muc-vi .ds { margin-top: 6px; }
   .hai-o > label { flex: 1; }
-  input[type="color"] { width: 100%; min-height: 48px; padding: 5px; background: #fff; border: 2px solid #A9C2B8; border-radius: 14px; }
+  input[type="color"] { width: 100%; min-height: 48px; padding: 5px; background: #fff; border: 2px solid var(--o-vien); border-radius: 14px; }
 
   .xem-logo { background: var(--thong); color: #fff; border-radius: 18px; padding: 18px 22px; }
   #muc-logo { max-width: 680px; }
+
+  /* Giao diện */
+  #ds-gd { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px; }
+  #ds-gd li { display: grid; gap: 12px; align-content: start; }
+  #ds-gd h2 { font-size: 24px; }
+  #ds-gd .hang { min-height: 44px; }
+  .gd-hinh { background: var(--thong); border-radius: 20px; overflow: hidden; padding: 16px 16px 0; }
 
   /* Đơn hàng */
   #ds-don li { align-items: flex-start; }
@@ -143,7 +167,7 @@
   .xem { position: sticky; top: 20px; display: grid; gap: 14px; }
   .xem h2 { font-size: 22px; }
   body { background: var(--thong); }
-  .dau .nut.phu { background: #1E5444; color: #fff; }
+  .dau .nut.phu { background: var(--thong-nhat); color: #fff; }
   .xem h2, .xem > h2 { color: #fff; }
   .nhan { gap: 12px; }
   .hang { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
@@ -191,7 +215,7 @@
     <ellipse cx="48" cy="56" rx="33" ry="31" fill="#7A4A2E"/>
     <path d="M22 60 a26 25 0 0 0 48 9 a27 24 0 0 0 -27 -19 a24 24 0 0 0 -21 10 Z" fill="#FFF6E3"/>
     <path d="M56 52 q22 -2 24 14 q-16 10 -26 -2 Z" fill="#5B3A29"/>
-    <path d="M26 32 Q32 5 58 6 Q74 7 77 21 Q68 17 64 23 L68 32 Z" fill="#CF2E39"/><rect x="21" y="27" width="52" height="10" rx="5" fill="#fff" stroke="#DCEBE4" stroke-width="1.5"/><circle cx="77" cy="22" r="6" fill="#fff" stroke="#DCEBE4" stroke-width="1.5"/>
+    <g id="mu-chim"></g>
     <circle cx="31" cy="47" r="4.6" fill="#2B1810"/><circle cx="29.5" cy="45.5" r="1.6" fill="#fff"/>
     <circle cx="48" cy="46" r="4.6" fill="#2B1810"/><circle cx="46.5" cy="44.5" r="1.6" fill="#fff"/>
     <path d="M34 53 h10 l-5 7 Z" fill="#F2A93B"/>
@@ -199,6 +223,8 @@
     <path d="M40 86 v7 M53 86 v7" stroke="#F2A93B" stroke-width="4" stroke-linecap="round"/>
   </symbol>
 </svg>
+<script src="giao-dien/giang-sinh.js"></script>
+<script src="giao-dien/nam-moi-2027.js"></script>
 <script>
   // Tạo thẻ HTML an toàn: chữ luôn vào bằng textContent, không chạy mã lạ.
   function tao(the, lop, chu) {
@@ -229,7 +255,7 @@
   const NAP = { tao: '#E7766B', sen: '#F1B7BE', dua: '#8DBE7C', gung: '#F0B03F', chia: '#B9A0CC' };
 
   // Vẽ hũ yến có mặt cười. Màu và topping lấy từ CAC_VI trong Code.gs.
-  function veHu(vi, doiMu) {
+  function veHu(vi, doiMu, gd) {
     const mau = /^#[0-9a-f]{3,8}$/i.test(vi.mau) ? vi.mau : '#FFE7A3';
     return '<svg viewBox="' + (doiMu ? '0 -36 120 190' : '0 4 120 150') + '" aria-hidden="true">' +
       '<rect x="16" y="36" width="88" height="112" rx="26" fill="#fff"/>' +
@@ -243,7 +269,7 @@
       '<circle cx="43.4" cy="84.4" r="1.7" fill="#fff"/><circle cx="73.4" cy="84.4" r="1.7" fill="#fff"/>' +
       '<path d="M53 93 q7 8 14 0" fill="none" stroke="#2B1810" stroke-width="3.4" stroke-linecap="round"/>' +
       '<circle cx="35" cy="96" r="6" fill="#FF9D94"/><circle cx="85" cy="96" r="6" fill="#FF9D94"/>' +
-      (doiMu ? '<g stroke="#7A4A2E" stroke-width="4" stroke-linejoin="round"><path d="M26 14 Q36 -30 72 -29 Q100 -28 107 2 Q92 -8 86 0 L94 14 Z" fill="#CF2E39"/><rect x="17" y="6" width="86" height="17" rx="8.5" fill="#fff"/><circle cx="107" cy="3" r="8" fill="#fff"/></g>' : '') +
+      (doiMu ? (gd || giaoDien()).muHu : '') +
       '</svg>';
   }
 
@@ -286,18 +312,54 @@
     if (!bieuTuong) { bieuTuong = tao('link'); bieuTuong.rel = 'icon'; document.head.append(bieuTuong); }
     bieuTuong.href = linkAnh(link).replace('&sz=w1200', '&sz=w400');
   }
-  // Hiện logo đã nhớ trước để không bị nháy, rồi hỏi Apps Script logo mới nhất.
+  // Hiện logo và giao diện đã nhớ trước để không bị nháy, rồi hỏi Apps Script bản mới nhất.
   function nhoLogo(link) { try { localStorage.setItem('nhamoc_anhlogo', link); } catch (e) {} }
   async function taiLogo() {
     let cu = '';
     try { cu = localStorage.getItem('nhamoc_anhlogo') || ''; } catch (e) {}
     if (cu) datLogo(cu);
     try {
-      const moi = (await goi('layCaiDat')).logo;
+      const caiDat = await goi('layCaiDat'), moi = caiDat.logo;
+      if (!gdXemThu) { datGiaoDien(caiDat.giaoDien); nhoGiaoDien(gdDang); }
       if (moi !== cu) { datLogo(moi); nhoLogo(moi); }
       return moi;
     } catch (e) { return cu; }
+    finally { hienTrang(); }
   }
+
+  // ====== GIAO DIỆN THEO MÙA ======
+  // Mỗi giao diện là một file trong thư mục giao-dien. Bộ đang dùng do Apps Script ghi nhớ.
+  const GD_MAC_DINH = 'giang-sinh';
+  // Thêm ?giao-dien=ma vào link để xem thử, khách khác không thấy.
+  const gdXemThu = (function (ma) { return Object.prototype.hasOwnProperty.call(GIAO_DIEN, ma) ? ma : ''; })(new URLSearchParams(location.search).get('giao-dien') || '');
+  let gdDang = '', khiDoiGiaoDien = function () {};
+  function giaoDien() { return GIAO_DIEN[gdDang]; }
+  function sonMau(o, gd) { Object.keys(gd.mau).forEach(function (k) { o.style.setProperty(k, gd.mau[k]); }); }
+  function datGiaoDien(ma) {
+    if (!Object.prototype.hasOwnProperty.call(GIAO_DIEN, ma)) ma = GD_MAC_DINH;
+    if (ma === gdDang) return;
+    gdDang = ma;
+    sonMau(document.documentElement, giaoDien());
+    document.getElementById('mu-chim').innerHTML = giaoDien().muChim;
+    khiDoiGiaoDien(giaoDien());
+  }
+  function nhoGiaoDien(ma) { try { localStorage.setItem('nhamoc_giaodien', ma); } catch (e) {} }
+  function hienTrang() { document.documentElement.classList.remove('cho-giao-dien'); }
+  function veTranh(gd, vi) {
+    const chim = document.getElementById('chim').cloneNode(true);
+    chim.querySelector('g').innerHTML = gd.muChim;
+    return '<svg class="tranh" viewBox="0 0 560 540" role="img" aria-label="' + gd.moTaTranh + '">' + gd.tranh
+      .replace('{HU}', veHu(vi, true, gd).replace('<svg ', '<svg ' + gd.oHu + ' '))
+      .replace('{CHIM}', '<svg viewBox="0 0 100 100" ' + gd.oChim + '>' + chim.innerHTML + '</svg>') + '</svg>';
+  }
+  (function () {
+    let nho = '';
+    try { nho = localStorage.getItem('nhamoc_giaodien') || ''; } catch (e) {}
+    datGiaoDien(gdXemThu || nho);
+    if (gdXemThu || nho) return;
+    document.documentElement.classList.add('cho-giao-dien');
+    setTimeout(hienTrang, 3000);
+  })();
 
   function ngayViet(so) {
     return new Date(so).toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -387,6 +449,7 @@
       <button type="button" id="nut-bai" aria-pressed="true">Bài viết</button>
       <button type="button" id="nut-don" aria-pressed="false">Đơn hàng</button>
       <button type="button" id="nut-vi" aria-pressed="false">Các vị yến</button>
+      <button type="button" id="nut-giao-dien" aria-pressed="false">Giao diện</button>
       <button type="button" id="nut-logo" aria-pressed="false">Logo</button>
     </div>
     <div id="muc-bai">
@@ -467,6 +530,11 @@
       <div class="hang"><h1 style="font-size:34px">Đơn hàng</h1><button class="nut-chu" id="don-lai" type="button">Tải lại</button></div>
       <p id="tin-don" role="status"></p>
       <ul id="ds-don"></ul>
+    </section>
+    <section class="the" id="muc-giao-dien" hidden>
+      <h1 style="font-size:34px">Đổi giao diện</h1>
+      <p class="goi-y">Chọn bộ nào thì trang chính đổi sang bộ đó cho mọi khách. Bài viết, giá và đơn hàng giữ nguyên.</p>
+      <ul id="ds-gd"></ul>
     </section>
     <section class="the" id="muc-logo" hidden>
       <form id="f-logo">
@@ -659,7 +727,7 @@
 
   // Chuyển giữa Bài viết và Các vị yến
   function chonMuc(muc) {
-    ['bai', 'don', 'vi', 'logo'].forEach(function (m) {
+    ['bai', 'don', 'vi', 'giao-dien', 'logo'].forEach(function (m) {
       $('muc-' + m).hidden = m !== muc;
       $('nut-' + m).setAttribute('aria-pressed', String(m === muc));
     });
@@ -694,6 +762,41 @@
       }));
     } catch (loi) { $('tin-don').textContent = 'Chưa lấy được đơn.'; bao(loiThan(loi), true); }
   }
+
+  // Giao diện theo mùa
+  function veDsGiaoDien() {
+    $('ds-gd').replaceChildren(...Object.keys(GIAO_DIEN).map(function (ma) {
+      const gd = GIAO_DIEN[ma], dang = ma === gdDang;
+      const li = tao('li'), hinh = tao('div', 'gd-hinh'), nut = tao('div', 'hang'), xem = tao('a', 'nut-chu', 'Xem thử');
+      sonMau(hinh, gd);
+      hinh.innerHTML = veTranh(gd, DL.cacVi[0]);
+      xem.href = DL.url + '?giao-dien=' + ma;
+      xem.target = '_blank';
+      xem.setAttribute('aria-label', 'Xem thử giao diện ' + gd.ten);
+      const dung = tao('button', 'nut nho', 'Dùng giao diện này');
+      dung.type = 'button';
+      dung.setAttribute('aria-label', 'Dùng giao diện ' + gd.ten);
+      dung.onclick = async function () {
+        khoaNut(true);
+        dung.textContent = 'Đang đổi…';
+        try {
+          await goiChu('luuGiaoDien', ma);
+          datGiaoDien(ma);
+          nhoGiaoDien(ma);
+          bao('Đã đổi sang giao diện ' + gd.ten + '. Khách mở trang chính sẽ thấy ngay.');
+        } catch (loi) { bao(loiThan(loi), true); }
+        khoaNut(false);
+        veDsGiaoDien();
+      };
+      nut.append(dang ? tao('span', 'tt', 'Đang dùng') : dung, xem);
+      li.append(hinh, tao('h2', '', gd.ten), nut);
+      return li;
+    }));
+  }
+  $('nut-giao-dien').onclick = function () { chonMuc('giao-dien'); };
+  khiDoiGiaoDien = veDsGiaoDien;
+  veDsGiaoDien();
+
   // Logo
   function xemLogo() {
     const link = $('logo-link').value.trim();
