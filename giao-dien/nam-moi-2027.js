@@ -2,12 +2,13 @@
 window.GIAO_DIEN = window.GIAO_DIEN || {};
 (function () {
   // Chữ số bằng bóng đèn: viền, thân màu, rồi một hàng bóng chạy dọc nét chữ.
-  function so(net, x, mau) {
-    return '<g transform="translate(' + x + ' 282) scale(1.2)" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+  function so(net, x, mau, y, to) {
+    return '<g transform="translate(' + x + ' ' + (y === undefined ? 282 : y) + ') scale(' + (to || 1.2) + ')" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="' + net + '" stroke="#0F1A40" stroke-width="42"/><path d="' + net + '" stroke="' + mau + '" stroke-width="34"/>' +
       '<path class="bong-so" d="' + net + '" stroke="#FFF6DC" stroke-width="9" stroke-dasharray="0 19"/></g>';
   }
   const HAI = 'M22 46 a30 30 0 1 1 52 22 L20 128 H82', BAY = 'M18 24 H82 L42 128';
+  const MOT = 'M30 46 L56 24 V128', BA = 'M24 24 H78 L48 62 a33 33 0 1 1 -28 48', BON = 'M66 128 V24 L20 96 H88';
 
   function phao(x, y, r, mau) {
     let tia = '';
@@ -45,6 +46,11 @@ window.GIAO_DIEN = window.GIAO_DIEN || {};
       '--do': '#CC2B64', '--do-dam': '#B02255', '--do-tham': '#9E1C4B', '--do-tham-2': '#85153D', '--hong': '#FFE8F0', '--ky-tu': '#CC2B64',
       '--den': '#FFC94D', '--den-2': '#93D6FA', '--den-3': '#FFA3C4', '--bo': '#FFE3A6'
     },
+    // Phần "Một hũ yến ra đời thế nào?": bốn số sáng đèn đứng trên kệ, pháo hoa ở góc.
+    buoc: [[MOT, '#CC2B64'], [HAI, '#E9A21F'], [BA, '#CC2B64'], [BON, '#E9A21F']].map(function (b) {
+      return '<svg viewBox="-6 0 112 150" aria-hidden="true">' + so(b[0], 0, b[1], 0, 1) + '</svg>';
+    }),
+    gocBuoc: '<svg viewBox="0 0 300 170" aria-hidden="true">' + phao(60, 104, 44, '#93D6FA') + phao(160, 62, 56, '#FFC94D') + phao(254, 116, 38, '#FFA3C4') + '</svg>',
     muChim: '<path d="M28 34 Q48 24 70 33 L54 3 Z" fill="#CC2B64" stroke="#CC2B64" stroke-width="3" stroke-linejoin="round"/><path d="M38 21 L63 19 M46 11 L58 11" stroke="#FFC94D" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="5" r="5.5" fill="#FFC94D"/>',
     muHu: '<g stroke="#7A4A2E" stroke-width="4" stroke-linejoin="round"><path d="M32 12 Q60 2 88 12 L63 -24 Z" fill="#CC2B64"/><circle cx="63" cy="-25" r="7.5" fill="#FFC94D"/></g><path d="M46 1 L79 0" stroke="#FFC94D" stroke-width="5" stroke-linecap="round"/>',
     moTaTranh: 'Số 2027 sáng đèn dưới đồng hồ điểm nửa đêm, số 0 là hũ yến đội mũ tiệc và chú chim yến đậu trên số 7',
