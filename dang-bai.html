@@ -288,6 +288,22 @@
     return hop;
   }
 
+  // Clip của một vị yến: trình phát của Google Drive, khung tự theo chiều ngang hay dọc của clip.
+  function veClip(vi) {
+    const hop = tao('div', 'clip'), khung = tao('iframe'), hinh = new Image();
+    if (!/^[\w-]{20,}$/.test(vi.clip)) return veHinhVi(vi, true);
+    khung.title = 'Clip ' + vi.ten;
+    khung.allow = 'autoplay; fullscreen';
+    khung.allowFullscreen = true;
+    khung.loading = 'lazy';
+    khung.src = 'https://drive.google.com/file/d/' + vi.clip + '/preview';
+    hinh.referrerPolicy = 'no-referrer';
+    hinh.onload = function () { if (hinh.naturalHeight > hinh.naturalWidth) hop.classList.add('doc'); };
+    hinh.src = 'https://drive.google.com/thumbnail?id=' + vi.clip + '&sz=w400';
+    hop.append(khung);
+    return hop;
+  }
+
   // Logo: ảnh do chủ nhà tải lên, chưa có thì dùng chim yến.
   function veLogo(khung, link) {
     const veChim = function () {
@@ -522,6 +538,7 @@
         <section class="the ds">
           <h2>Các vị đang có</h2>
           <p id="tin-vi" role="status"></p>
+          <p class="goi-y" id="tin-clip"></p>
           <ul id="ds-vi"></ul>
         </section>
       </aside>
@@ -865,11 +882,14 @@
   async function taiVi() {
     $('tin-vi').textContent = 'Đang lấy danh sách…';
     try {
+      const clip = await goiChu('xemClip').catch(function () { return null; });
+      $('tin-clip').textContent = 'Muốn vị nào có clip, bỏ clip vào thư mục Web > Clip trên Drive và đặt tên file giống tên vị, ví dụ “Đường phèn.mp4”.' +
+        (clip && clip.thua.length ? ' Chưa khớp vị nào: ' + clip.thua.join(', ') + '.' : '');
       const ds = await goi('layCacVi');
       $('tin-vi').textContent = '';
       $('ds-vi').replaceChildren(...ds.map(function (v) {
         const li = tao('li'), chu = tao('div'), sua = tao('button', 'nut-chu', 'Sửa');
-        chu.append(tao('strong', '', v.ten), tao('span', 'dong-phu', v.gia || 'Chưa có giá'));
+        chu.append(tao('strong', '', v.ten), tao('span', 'dong-phu', (v.gia || 'Chưa có giá') + (v.clip ? ', có clip' : '')));
         sua.type = 'button';
         sua.setAttribute('aria-label', 'Sửa vị ' + v.ten);
         sua.onclick = function () { dienVi(v); $('ten-form-vi').scrollIntoView({ block: 'center' }); $('vi-ten').focus({ preventScroll: true }); };

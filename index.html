@@ -163,6 +163,9 @@
   .hu-lon img { height: 300px; border-radius: 24px; }
   .hu-lon svg, .hu-lon img { animation: hien .45s cubic-bezier(.2, 1.4, .4, 1); }
   @keyframes hien { from { transform: translateY(16px) rotate(-6deg) scale(.94); } }
+  .clip { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; }
+  .clip.doc { width: min(270px, 100%); aspect-ratio: 9 / 16; margin-inline: auto; }
+  .clip iframe { display: block; width: 100%; height: 100%; border: 0; }
   .san h3 { font-size: 32px; }
   .san p { max-width: 38ch; min-height: 5em; }
   .san .gia { font-weight: 600; }
@@ -385,6 +388,22 @@
       anh.src = linkAnh(vi.anh);
       hop.append(anh);
     } else veThay();
+    return hop;
+  }
+
+  // Clip của một vị yến: trình phát của Google Drive, khung tự theo chiều ngang hay dọc của clip.
+  function veClip(vi) {
+    const hop = tao('div', 'clip'), khung = tao('iframe'), hinh = new Image();
+    if (!/^[\w-]{20,}$/.test(vi.clip)) return veHinhVi(vi, true);
+    khung.title = 'Clip ' + vi.ten;
+    khung.allow = 'autoplay; fullscreen';
+    khung.allowFullscreen = true;
+    khung.loading = 'lazy';
+    khung.src = 'https://drive.google.com/file/d/' + vi.clip + '/preview';
+    hinh.referrerPolicy = 'no-referrer';
+    hinh.onload = function () { if (hinh.naturalHeight > hinh.naturalWidth) hop.classList.add('doc'); };
+    hinh.src = 'https://drive.google.com/thumbnail?id=' + vi.clip + '&sz=w400';
+    hop.append(khung);
     return hop;
   }
 
@@ -783,7 +802,7 @@
     const vi = cacVi[i];
     viChon = i;
     [...$('cac-hu').children].forEach(function (n, j) { n.setAttribute('aria-pressed', String(i === j)); });
-    $('hu-lon').replaceChildren(veHinhVi(vi, true));
+    $('hu-lon').replaceChildren(vi.clip ? veClip(vi) : veHinhVi(vi, true));
     $('san').style.backgroundColor = vi.mau;
     $('ten-vi').textContent = vi.ten;
     $('cau-noi').textContent = vi.loi ? '“' + vi.loi + '”' : '';
